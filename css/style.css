@@ -1,0 +1,481 @@
+/* =========================================================
+   JUICY FRUIT · Ночная сказка
+   Шрифты: Onest (весь текст) + Caveat (акценты) + MonteCarlo (подпись логотипа)
+   ========================================================= */
+
+:root{
+  /* палитра — из этикеток и шопера */
+  --night:#16060a;
+  --wine:#2a0710;
+  --cherry:#6b1414;
+  --magenta:#c2185b;
+  --orange:#ff6b3d;
+  --juice:#e5332a;
+  --amber:#f5a93b;
+  --teal:#2f7a83;
+  --cream:#fbeee3;
+  --milk:#fffaf6;
+
+  --text:#fbeee3;
+  --muted:rgba(251,238,227,.66);
+  --line:rgba(251,238,227,.14);
+
+  --sans:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --hand:'Caveat',cursive;
+  --script:'MonteCarlo',cursive;   /* подпись NochnajaSkazka под логотипом */
+
+  --radius:28px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);font-size:16px;background:var(--night);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+.wrap{width:min(1200px,90vw);margin:0 auto}
+
+/* зерно поверх всего — «плёночная» фактура */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- типографика ---------- */
+.eyebrow{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--amber)}
+h1,h2{font-family:var(--hand);font-weight:700;line-height:.88;letter-spacing:-.005em}
+h3{font-family:var(--sans)}
+.title em,h2 em{font-style:normal;color:var(--amber)}
+.hand{font-family:var(--hand);font-weight:700}
+
+/* ---------- обрезка PNG по товару (убирает прозрачные поля) ---------- */
+.cut{position:relative;overflow:hidden;aspect-ratio:var(--w) / var(--h)}
+.cut img{position:absolute;max-width:none;height:auto;width:calc(var(--iw,1500) / var(--w) * 100%);left:calc(var(--x) / var(--w) * -100%);top:calc(var(--y) / var(--h) * -100%)}
+
+/* =========================================================
+   КНОПКИ: пилюля с сочным градиентом + тёмный кружок со стрелкой.
+   Анимация: редкий блик по кнопке; при наведении — подъём,
+   перелив градиента и «пролёт» стрелки.
+   ========================================================= */
+.btn{--h:62px;position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:18px;
+  height:var(--h);padding:0 7px 0 30px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  background:linear-gradient(120deg,#ffc860 0%,#ff8f3f 45%,#ff5733 100%);background-size:200% 100%;background-position:0% 50%;
+  color:#1d0609;font-family:var(--sans);font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;
+  box-shadow:0 14px 34px -14px rgba(255,107,61,.85),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(120,20,10,.15);
+  transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s,background-position .7s ease}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.6) 50%,transparent 62%);
+  transform:translateX(-130%);animation:btn-shine 6s ease-in-out 1.5s infinite}
+@keyframes btn-shine{0%,78%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.btn-ico{flex:none;display:grid;place-items:center;overflow:hidden;width:calc(var(--h) - 14px);height:calc(var(--h) - 14px);border-radius:50%;
+  background:#1d0609;color:#ffb347;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.btn-ico svg{width:20px;height:20px}
+.btn:hover{transform:translateY(-3px);background-position:100% 50%;
+  box-shadow:0 22px 44px -14px rgba(255,107,61,1),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(120,20,10,.15)}
+.btn:hover .btn-ico{transform:scale(1.06)}
+.btn:hover .btn-ico svg{animation:btn-arrow .6s cubic-bezier(.6,0,.2,1)}
+@keyframes btn-arrow{0%{transform:none}45%{transform:translateX(170%)}46%{transform:translateX(-170%)}100%{transform:none}}
+.btn:active{transform:translateY(0) scale(.97);transition-duration:.1s}
+.btn:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+.btn--sm{--h:46px;gap:12px;padding:0 5px 0 20px;font-size:13px;letter-spacing:.07em}
+.btn--sm .btn-ico svg{width:16px;height:16px}
+
+/* =========================================================
+   ШАПКА
+   ========================================================= */
+.nav{position:fixed;inset:0 0 auto;z-index:50;transition:background .35s,border-color .35s;border-bottom:1px solid transparent}
+.nav.scrolled{background:rgba(22,6,10,.78);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-color:var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:112px;gap:24px;transition:height .35s}
+.nav.scrolled .nav-in{height:84px}
+.brand{display:inline-flex;flex-direction:column;align-items:center;gap:0}
+.logo{display:block;width:64px;height:64px;transition:width .35s,height .35s;filter:drop-shadow(0 6px 14px rgba(229,51,42,.3))}
+.brand-x{font-family:var(--script);font-size:28px;font-weight:400;line-height:1;margin-top:10px;color:#f2b544;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.45);transition:font-size .35s}
+.nav.scrolled .logo{width:46px;height:46px}
+.nav.scrolled .brand-x{font-size:20px}
+
+/* =========================================================
+   1. ПЕРВЫЙ ЭКРАН — композиция по центру, как в базе
+   ========================================================= */
+.hero{position:relative;background:var(--night)}
+/* «трек» прокрутки: пока он проезжает, сцена закреплена и анимируется */
+.hero-track{position:relative;height:180vh}
+.hero-pin{position:sticky;top:0;height:100vh;overflow:hidden;text-align:center;padding-top:128px;
+  background:radial-gradient(55% 55% at 50% 48%,#5d1220 0%,transparent 72%),radial-gradient(40% 40% at 12% 88%,rgba(194,24,91,.24),transparent 70%),radial-gradient(40% 40% at 88% 18%,rgba(47,122,131,.2),transparent 70%),var(--night)}
+@supports (height:100svh){.hero-track{height:calc(100svh + 80vh)}.hero-pin{height:100svh}}
+.hero-pin > .wrap{position:relative}
+.hero-pin::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(22,6,10,0) 0%,rgba(22,6,10,.55) 45%,var(--night) 100%)}
+.hero-intro{position:absolute;left:0;right:0;top:34px;display:flex;flex-direction:column;align-items:center}
+.title-slot{width:clamp(260px,34vw,470px);aspect-ratio:2352/780}
+.tag-slot{height:clamp(30px,3vw,42px);margin-top:4px}
+
+/* сам заголовок — fixed: JS ведёт его из .title-slot в центр шапки */
+.hero-title{position:fixed;left:0;top:0;z-index:60;margin:0;transform-origin:0 0;will-change:transform;
+  filter:drop-shadow(0 18px 30px rgba(229,51,42,.28))}
+.hero-title a{display:block}
+.hero-title img{width:100%}
+.hero-tag{position:fixed;left:0;top:0;z-index:60;margin:0;transform-origin:0 0;will-change:transform;white-space:nowrap;pointer-events:none}
+.js .hero-title,.js .hero-tag{visibility:hidden}
+.js .hero-title.on,.js .hero-tag.on{visibility:visible}
+.title-img{margin:8px auto 0;width:clamp(260px,34vw,470px);filter:drop-shadow(0 18px 30px rgba(229,51,42,.28))}
+.tag{font-family:var(--hand);font-weight:600;color:var(--amber);font-size:clamp(26px,2.6vw,36px);line-height:1}
+
+/* персонаж: виден при открытии, при скролле его «выталкивает» облако */
+.hero-pin > .wrap{z-index:1}
+.char{position:absolute;right:-3vw;bottom:0;height:min(90vh,960px);aspect-ratio:1;z-index:0;pointer-events:none;will-change:transform,opacity}
+.char img{width:100%;height:100%;object-fit:contain;object-position:bottom;animation:char-in 1.3s cubic-bezier(.2,.7,.2,1) .15s both}
+@keyframes char-in{from{opacity:0;transform:translateY(60px) scale(.96)}to{opacity:1;transform:none}}
+/* облачка-«мысли» от неё к главному облаку */
+.thoughts{position:absolute;right:-3vw;bottom:0;height:min(90vh,960px);aspect-ratio:1;z-index:0;pointer-events:none}
+.th{position:absolute;transform-origin:50% 50%;will-change:transform,opacity}
+.th.t1{width:5%;left:16%;top:44%}
+.th.t2{width:8%;left:3%;top:45.5%}
+.thought{display:block;width:100%;fill:#f8e3da;filter:drop-shadow(3px 4px 0 #d8466a);animation:thought-in .6s cubic-bezier(.3,1.6,.5,1) both}
+.th.t1 .thought{animation-delay:1.2s}
+.th.t2 .thought{animation-delay:1.45s}
+@keyframes thought-in{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
+
+/* сцена */
+.stage{position:relative;width:min(100%, calc((100vh - 205px) * 1.475));margin:22px auto 0;aspect-ratio:1180/800;transform-origin:50% 0;will-change:transform}
+@supports (height:100svh){.stage{width:min(100%, calc((100svh - 205px) * 1.475))}}
+
+/* появление предметов из облака (значения задаёт JS при скролле) */
+.pop{position:relative;transform-origin:50% 50%;will-change:transform,opacity}
+.js .pop{opacity:0}
+.stage:not(.ready) .hit{pointer-events:none}
+/* наведение — только по контуру предмета: события ловит .hit, обрезанный по силуэту из PNG */
+.item,.item *{pointer-events:none}
+.hit{position:absolute;inset:0;pointer-events:auto;cursor:pointer}
+.hit--bag{-webkit-clip-path:url(#hit-bag);clip-path:url(#hit-bag)}
+.hit--am{-webkit-clip-path:url(#hit-am);clip-path:url(#hit-am)}
+.hit--hy{-webkit-clip-path:url(#hit-hy);clip-path:url(#hit-hy)}
+.stage .cloud{position:absolute;left:18%;top:1%;width:64%;height:98%;overflow:visible;transform-origin:50% 50%;transition:transform .8s cubic-bezier(.2,.7,.2,1);
+  animation:thought-in .9s cubic-bezier(.3,1.5,.5,1) 1.75s backwards}  /* появляется третьим, после двух облачков-мыслей */
+.stage[data-active] .cloud{transform:scale(1.03)}
+
+.item{position:absolute;outline:none;-webkit-tap-highlight-color:transparent;
+  transition:transform .7s cubic-bezier(.2,.75,.2,1.1),opacity .5s ease,filter .5s ease}
+.item .cut{filter:drop-shadow(0 30px 30px rgba(10,0,3,.55));transition:filter .7s}
+
+.bag{left:31%;top:0;width:34%;z-index:1}
+.bag .front,.bag .back{transition:opacity .45s ease}
+.bag .front{opacity:0}
+
+.bottle{width:11.2%}
+.b-am{left:28%;top:38%;z-index:2}
+.b-hy{left:61.5%;top:28%;z-index:3}
+.sway{transform-origin:50% 50%}
+.b-am .sway{animation:sway-a 7s ease-in-out infinite}
+.b-hy .sway{animation:sway-h 7s ease-in-out -3s infinite}
+@keyframes sway-a{0%,100%{transform:rotate(-36deg) translateY(0)}50%{transform:rotate(-34deg) translateY(-8px)}}
+@keyframes sway-h{0%,100%{transform:rotate(27deg) translateY(0)}50%{transform:rotate(25deg) translateY(-10px)}}
+
+/* активный предмет: приближается, остальные уходят на второй план */
+.stage[data-active] .item{opacity:.5;filter:saturate(.7)}
+.stage[data-active="bag"] .bag,
+.stage[data-active="am"] .b-am,
+.stage[data-active="hy"] .b-hy{opacity:1;filter:none;z-index:6}
+.stage[data-active="bag"] .bag{transform:translateY(-2%) scale(1.22)}
+.stage[data-active="am"] .b-am{transform:translate(-8%,-4%) scale(1.32)}
+.stage[data-active="hy"] .b-hy{transform:translate(8%,-4%) scale(1.32)}
+.stage[data-active] .item .cut{filter:drop-shadow(0 46px 40px rgba(10,0,3,.6))}
+.stage[data-active="bag"] .bag .front{opacity:1}
+.stage[data-active="bag"] .bag .back{opacity:0}   /* без задвоения: видна только одна сторона */
+
+/* подписи: плавно проявляются при наведении */
+.note{position:absolute;z-index:7;text-align:left;pointer-events:none}
+.note .t{font-family:var(--hand);font-weight:700;font-size:clamp(24px,2.8vw,38px);color:var(--amber);line-height:1;white-space:nowrap;text-shadow:0 2px 12px rgba(22,6,10,.9),0 0 2px rgba(22,6,10,.8)}
+.note small{display:block;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:8px;white-space:nowrap}
+.note .t,.note small{opacity:0;transform:translateY(10px);transition:opacity .25s ease,transform .25s ease}
+
+.stage[data-active="bag"] .n-bag .t,
+.stage[data-active="am"] .n-am .t,
+.stage[data-active="hy"] .n-hy .t{opacity:1;transform:none;transition:opacity .5s ease .2s,transform .6s cubic-bezier(.2,.7,.2,1) .2s}
+.stage[data-active="bag"] .n-bag small,
+.stage[data-active="am"] .n-am small,
+.stage[data-active="hy"] .n-hy small{opacity:1;transform:none;transition:opacity .5s ease .32s,transform .6s cubic-bezier(.2,.7,.2,1) .32s}
+
+.n-bag{left:76%;top:2%}
+.n-hy{left:89%;top:45%}
+.n-am{right:85%;top:72%;text-align:right}
+
+/* подсказка: плашка слева от облака */
+.hint{position:absolute;z-index:8;right:85%;top:30%;display:flex;flex-direction:column;align-items:flex-end;gap:6px;
+  opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease;pointer-events:none}
+.stage.ready .hint--hover{opacity:1;transform:none}
+.stage[data-active] .hint--hover{opacity:0}
+.hint-pill{display:inline-flex;align-items:center;gap:10px;padding:10px 18px 11px 14px;border-radius:999px;white-space:nowrap;
+  background:rgba(29,6,9,.72);border:1px solid rgba(245,169,59,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  font-family:var(--hand);font-size:25px;font-weight:700;line-height:1;color:var(--amber);box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+.hint-dot{position:relative;width:9px;height:9px;border-radius:50%;background:var(--amber)}
+.hint-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1.5px solid var(--amber);animation:hint-ping 1.8s ease-out infinite}
+@keyframes hint-ping{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.6);opacity:0}}
+.hint-touch{display:none}
+@media (hover:none){.hint-desk{display:none}.hint-touch{display:inline}}
+
+/* «листай вниз»: видна только в самом начале, появляется после большого облака.
+   --inv гасит уменьшение сцены, чтобы плашка была того же размера, что и «наведи на предмет» */
+.hint--scroll{transform:scale(var(--inv,1));transform-origin:100% 50%;transition:opacity .45s ease}
+.stage.at-start .hint--scroll{opacity:1}
+.hint--scroll .hint-pill{gap:12px;padding-left:16px;animation:hint-in .6s ease 2.5s backwards}
+@keyframes hint-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* иконка мышки с крутящимся колёсиком */
+.mouse{position:relative;flex:none;width:17px;height:26px;border:2px solid var(--amber);border-radius:10px}
+.mouse i{position:absolute;left:50%;top:5px;width:3px;height:6px;margin-left:-1.5px;border-radius:2px;background:var(--amber);animation:wheel 1.6s cubic-bezier(.5,0,.5,1) infinite}
+@keyframes wheel{0%{transform:translateY(0);opacity:0}20%{opacity:1}70%{transform:translateY(8px);opacity:0}100%{transform:translateY(8px);opacity:0}}
+/* на сенсорных экранах вместо мышки — прыгающая стрелка вниз */
+.chev{display:none;flex:none;width:10px;height:10px;margin:-4px 2px 0;border-right:2px solid var(--amber);border-bottom:2px solid var(--amber);transform:rotate(45deg);animation:chev 1.4s ease-in-out infinite}
+@keyframes chev{0%,100%{transform:translateY(0) rotate(45deg)}50%{transform:translateY(5px) rotate(45deg)}}
+@media (hover:none){.mouse{display:none}.chev{display:block}}
+@media (max-width:1100px){
+  .hint{right:auto;left:50%;top:auto;bottom:-46px;transform:translate(-50%,8px)}
+  .stage.ready .hint--hover{transform:translate(-50%,0)}
+  /* «листай вниз» на узких экранах — по центру пустого облака */
+  .hint--scroll{top:44%;bottom:auto;transform:translate(-50%,-50%) scale(var(--inv,1));transform-origin:50% 50%}
+}
+
+.stars{color:var(--amber);letter-spacing:3px}
+
+/* =========================================================
+   ОБЩЕЕ ДЛЯ СЕКЦИЙ
+   ========================================================= */
+section{position:relative}
+.sec{padding:130px 0}
+.sec-title{text-align:center;margin-bottom:60px}
+.sec-title .eyebrow{margin-bottom:12px}
+.sec-title h2,.reviews h2{font-size:clamp(60px,7.5vw,104px)}
+
+/* =========================================================
+   2. ЧТО В НАБОРЕ
+   ========================================================= */
+.set{padding-top:150px}
+.prods{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.prod{--glow:194,24,91;   /* свечение — малиновое, как в углу блока «Отзывы» */
+  position:relative;display:flex;flex-direction:column;border-radius:var(--radius);overflow:hidden;
+  background:#261014;border:1px solid var(--line);   /* сплошной фон, без градиента */
+  transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s,border-color .5s}
+.prod:hover{transform:translateY(-6px);border-color:rgba(var(--glow),.35);box-shadow:0 40px 60px -30px rgba(0,0,0,.8)}
+
+
+.prod-media{position:relative;height:360px;display:flex;align-items:flex-end;justify-content:center;padding-top:36px}
+/* радиальное свечение за предметом — проявляется при наведении на карточку */
+.prod-media::before{content:"";position:absolute;left:50%;top:54%;width:340px;height:340px;border-radius:50%;
+  transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(var(--glow),.55) 0%,rgba(var(--glow),.22) 38%,rgba(var(--glow),0) 70%);
+  transition:opacity .6s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.prod:hover .prod-media::before{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.prod-media .cut{position:relative;height:100%;width:auto;filter:drop-shadow(0 24px 20px rgba(0,0,0,.35));transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.prod:hover .prod-media .cut{transform:translateY(-6px) rotate(-3deg)}
+.prod--bag .prod-media .cut{height:92%}
+
+.prod-body{display:flex;flex-direction:column;gap:10px;padding:28px 30px 32px;flex:1}
+.prod-body .hand{font-size:38px;line-height:1;color:var(--amber)}
+.prod-body h3{font-size:19px;font-weight:700;line-height:1.25}
+.prod-body p{font-size:15px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:12px}
+.chips li{font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text)}
+
+/* =========================================================
+   3. ОТЗЫВЫ
+   ========================================================= */
+.reviews{padding-top:40px}
+.frame{border-radius:48px;padding:60px 0 44px;position:relative;overflow:hidden;
+  background:radial-gradient(70% 90% at 100% 0%,rgba(194,24,91,.28),transparent 60%),linear-gradient(180deg,#2a0a12,#1d070c);border:1px solid var(--line)}
+
+.rv-head{text-align:center;padding:0 22px;margin-bottom:40px}
+.rv-head .eyebrow{margin-bottom:12px}
+.rv-track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 56px 26px;scrollbar-width:none;scroll-padding:0 56px;
+  /* края мягко растворяются — у ленты не видно ни начала, ни конца */
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent)}
+.rv-track::-webkit-scrollbar{display:none}
+.rv{flex:0 0 min(370px,78vw);scroll-snap-align:start;background:#d3c5b8;transition:background-color .4s ease,transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s;color:var(--wine);border-radius:26px;padding:30px;display:flex;flex-direction:column;gap:16px;
+  box-shadow:0 20px 40px -24px rgba(0,0,0,.6)}
+/* не наведено — приглушённый; при наведении — яркий кремовый */
+.rv:hover{background:#f3e8dc;transform:translateY(-4px);box-shadow:0 26px 46px -24px rgba(0,0,0,.7)}
+@media (hover:none){.rv{background:#f3e8dc}}
+.rv .stars{color:var(--juice)}
+.rv p{font-size:16.5px;line-height:1.55}
+.rv .who{margin-top:auto;display:flex;align-items:center;gap:12px;font-weight:700;font-size:14px;line-height:1.3}
+.rv .who i{flex:none;width:42px;height:42px;border-radius:50%;background:linear-gradient(160deg,var(--magenta),#7d0f3e);color:#fff;display:grid;place-items:center;font-style:normal;font-family:var(--hand);font-size:24px;font-weight:700}
+.rv .who small{display:block;font-weight:500;color:rgba(42,7,16,.5)}
+
+.rv-nav{display:flex;justify-content:center;gap:10px;margin-top:6px}
+.rv-nav button{width:54px;height:54px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font-size:20px;cursor:pointer;transition:background .25s,border-color .25s,transform .25s}
+.rv-nav button:hover{background:var(--juice);border-color:var(--juice);transform:scale(1.06)}
+
+/* =========================================================
+   4. ПРО СМАЗКИ
+   ========================================================= */
+.about{padding-top:110px}
+
+/* две панели продуктов */
+.lubes{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.lube{display:grid;grid-template-columns:150px 1fr;gap:34px;padding:36px 36px 34px 30px;border-radius:var(--radius);
+  background:#261014;border:1px solid var(--line)}
+.lube-media{position:relative;display:flex;align-items:center;justify-content:center}
+.lube-media::before{content:"";position:absolute;left:50%;top:50%;width:230px;height:230px;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(194,24,91,.32),rgba(194,24,91,0) 70%);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.lube-media .cut{width:100%;max-width:104px;filter:drop-shadow(0 24px 20px rgba(0,0,0,.45));transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.lube:hover .lube-media .cut{transform:translateY(-8px) rotate(-4deg)}
+.lube:hover .lube-media::before{transform:translate(-50%,-50%) scale(1.2)}
+
+.lube-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.lube-head .hand{font-size:42px;line-height:1;color:var(--amber)}
+.lube-vol{flex:none;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  padding:5px 10px;border-radius:999px;border:1px solid var(--line)}
+.lube-sub{margin-top:6px;font-size:16px;font-weight:600}
+
+.specs{margin-top:22px;display:grid}
+.specs > div{padding:14px 0;border-top:1px solid var(--line)}
+.specs dt{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.specs dd{font-size:15px;color:var(--muted);line-height:1.5}
+.specs .chips{margin:0;padding:0}
+
+/* полоса общих фактов */
+.facts{margin-top:24px;display:grid;grid-template-columns:repeat(5,1fr);border-radius:var(--radius);background:#261014;border:1px solid var(--line)}
+.facts li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:28px 14px 26px}
+.facts li + li{border-left:1px solid var(--line)}
+.facts .ico{display:grid;place-items:center;width:50px;height:50px;margin-bottom:8px;border-radius:50%;border:1px solid rgba(245,169,59,.4);background:rgba(245,169,59,.06)}
+.facts svg{width:22px;height:22px;fill:none;stroke:var(--amber);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.facts b{font-size:15px;font-weight:700}
+.facts small{font-size:13px;color:var(--muted)}
+
+/* как применять */
+.howto{margin-top:24px;padding:34px 36px 30px;border-radius:var(--radius);background:#261014;border:1px solid var(--line)}
+.howto h3{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:22px}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;counter-reset:none}
+.steps li{display:flex;align-items:flex-start;gap:16px;font-size:15px;line-height:1.5}
+.steps .num{flex:none;font-family:var(--hand);font-size:54px;font-weight:700;line-height:.8;color:var(--amber)}
+.howto-note{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+/* =========================================================
+   ФИНАЛ + ПОДВАЛ
+   ========================================================= */
+.final{padding:110px 0 150px;overflow:hidden;
+  background:radial-gradient(55% 60% at 50% 100%,rgba(93,18,32,.9),transparent 70%)}
+
+/* карточка товара */
+.offer{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:56px;padding:56px;border-radius:40px;
+  background:#261014;border:1px solid var(--line)}
+.offer-media{position:relative;aspect-ratio:1/1}
+.offer-media::before{content:"";position:absolute;inset:6%;border-radius:50%;
+  background:radial-gradient(circle,rgba(194,24,91,.38),rgba(245,169,59,.08) 55%,transparent 72%)}
+.offer-media .cut{filter:drop-shadow(0 26px 24px rgba(0,0,0,.5))}
+.o-bag{position:absolute;left:23%;top:4%;width:54%}
+.o-bottle{position:absolute;width:15%;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.o-am{left:14%;top:38%;transform:rotate(-16deg)}
+.o-hy{right:14%;top:34%;transform:rotate(14deg)}
+.offer:hover .o-am{transform:rotate(-20deg) translateY(-8px)}
+.offer:hover .o-hy{transform:rotate(18deg) translateY(-8px)}
+
+.offer-body .tag{font-size:clamp(26px,2.4vw,34px)}
+.offer-title{margin:10px 0 0;width:min(100%,400px);filter:drop-shadow(0 14px 24px rgba(229,51,42,.25))}
+.offer-sub{margin-top:14px;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+
+.offer-list{margin-top:26px;display:grid}
+.offer-list li{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.offer-list li:last-child{border-bottom:1px solid var(--line)}
+.thumb{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.thumb .cut{height:42px;width:auto}
+.offer-list b{display:block;font-size:16px;font-weight:600}
+.offer-list small{font-size:13px;color:var(--muted)}
+
+.offer-buy{margin-top:30px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.price{display:flex;flex-direction:column}
+.price-label{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.price-val{font-size:clamp(38px,3.6vw,50px);font-weight:800;line-height:1.05;letter-spacing:-.01em;color:var(--text)}
+
+footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(--muted)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.foot-logo{width:130px;height:auto;opacity:.85}
+.age{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--amber);color:var(--amber);display:grid;place-items:center;font-weight:800;font-size:13px}
+
+/* появление при скролле */
+.rv-in{opacity:0;transform:translateY(34px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv-in.in{opacity:1;transform:none}
+
+/* «Что в наборе»: карточки выезжают по очереди, затем «выпрыгивает» предмет и проявляется текст.
+   Анимации с fill-mode: backwards — после окончания не мешают эффектам наведения */
+.prod-reveal{--d:0s}
+.prods .prod-reveal:nth-child(2){--d:.16s}
+.prods .prod-reveal:nth-child(3){--d:.32s}
+.prod-reveal:not(.in){opacity:0}
+.prod-reveal.in{animation:card-in 1s cubic-bezier(.2,.7,.2,1) var(--d) backwards}
+.prod-reveal.in .prod-media .cut{animation:media-in 1s cubic-bezier(.3,1.35,.5,1) calc(var(--d) + .25s) backwards}
+.prod-reveal.in .prod-body > *{animation:text-in .7s cubic-bezier(.2,.7,.2,1) calc(var(--d) + .45s) backwards}
+.prod-reveal.in .prod-body > :nth-child(2){animation-delay:calc(var(--d) + .52s)}
+.prod-reveal.in .prod-body > :nth-child(3){animation-delay:calc(var(--d) + .59s)}
+.prod-reveal.in .prod-body > :nth-child(4){animation-delay:calc(var(--d) + .66s)}
+@keyframes card-in{from{opacity:0;transform:translateY(80px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes media-in{from{opacity:0;transform:translateY(50px) scale(.55) rotate(-8deg)}55%{opacity:1}to{opacity:1;transform:none}}
+@keyframes text-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* =========================================================
+   АДАПТИВ
+   ========================================================= */
+@media (max-width:1080px){
+  .prods{grid-template-columns:1fr 1fr}
+  .prod--hy{grid-column:1 / -1;flex-direction:row}
+  .prod--hy .prod-media{flex:0 0 42%}
+  .lubes{grid-template-columns:1fr}
+  .offer{grid-template-columns:1fr 1fr;gap:32px;padding:40px}
+  .facts{grid-template-columns:repeat(3,1fr)}
+  .facts li:nth-child(4){border-left:0}
+  .facts li:nth-child(n+4){border-top:1px solid var(--line)}
+}
+@media (max-width:700px){
+  body{font-size:15px}
+  .nav-in,.nav.scrolled .nav-in{height:86px}
+  .logo,.nav.scrolled .logo{width:48px;height:48px}
+  .brand-x,.nav.scrolled .brand-x{font-size:16px;margin-top:6px}
+  .logo,.nav.scrolled .logo{width:42px;height:42px}
+  /* компактная кнопка в шапке, чтобы по центру поместился «Juicy Fruit» */
+  .btn--sm{--h:40px;gap:8px;padding:0 4px 0 14px;font-size:12px;letter-spacing:.05em}
+  .btn--sm .btn-ico svg{width:14px;height:14px}
+  .hero-pin{padding-top:104px}
+  .title-slot{width:min(82vw,360px)}
+  .hero-intro{top:28px}
+  .btn--lg{--h:58px;padding-left:26px}
+  .stage{aspect-ratio:1/1.08;margin-top:20px;margin-bottom:60px;width:min(100%, calc((100svh - 220px) / 1.08))}
+  .stage .cloud{left:4%;width:92%;top:4%;height:92%}
+  .char,.thoughts{right:-22vw;height:min(62svh,560px)}
+  .char{opacity:.9}
+  .bag{left:23%;width:48%}
+  .bottle{width:16%}
+  .b-am{left:20%;top:40%}
+  .b-hy{left:64%;top:31%}
+  .stage[data-active="bag"] .bag{transform:translateY(-2%) scale(1.14)}
+  .stage[data-active="am"] .b-am,.stage[data-active="hy"] .b-hy{transform:scale(1.18)}
+  .note .t{font-size:22px}
+  .note small{font-size:9px;letter-spacing:.1em}
+  .n-bag{left:auto;right:0;top:-6%;text-align:right}
+  .n-hy{left:auto;right:0;top:auto;bottom:-10%;text-align:right}
+  .n-am{right:auto;left:0;top:auto;bottom:-10%;text-align:left}
+  .sec{padding:90px 0}
+  .set{padding-top:110px}
+  .prods{grid-template-columns:1fr}
+  .prods .prod-reveal{--d:0s}   /* в одну колонку каждая карточка появляется сама по мере прокрутки */
+  .prod--hy{flex-direction:column}
+  .prod-media{height:300px}
+  .frame{border-radius:32px;padding:44px 0 36px}
+  .rv-track{padding:6px 22px 20px;scroll-padding:0 22px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+  .lube{grid-template-columns:90px 1fr;gap:20px;padding:26px 22px}
+  .lube-head .hand{font-size:34px}
+  .facts{grid-template-columns:1fr 1fr}
+  .facts li{border-left:0!important;border-top:1px solid var(--line)}
+  .facts li:nth-child(-n+2){border-top:0}
+  .facts li:nth-child(even){border-left:1px solid var(--line)!important}
+  .facts li:last-child{grid-column:1 / -1}
+  .steps{grid-template-columns:1fr;gap:18px}
+  .howto{padding:28px 22px}
+  .final{padding:70px 0 100px}
+  .offer{grid-template-columns:1fr;gap:20px;padding:28px 22px 30px;border-radius:30px}
+  .offer-media{width:min(100%,360px);margin:0 auto}
+  .offer-buy .btn{flex:1;justify-content:space-between}
+  .foot{flex-direction:column;text-align:center}
+  .foot-logo{width:120px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv-in,.prod-reveal:not(.in){opacity:1;transform:none}
+}

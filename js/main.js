@@ -1,0 +1,216 @@
+// шапка: фон после начала прокрутки
+const nav = document.getElementById('nav');
+const onScroll = () => nav.classList.toggle('scrolled', scrollY > 40);
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+// плавное появление блоков
+const io = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}), { threshold: .12 });
+document.querySelectorAll('.rv-in').forEach(el => io.observe(el));
+// карточки «Что в наборе» — запускаем, когда блок реально на экране (не во время анимации первого экрана)
+const ioCards = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); ioCards.unobserve(e.target); }
+}), { threshold: .3, rootMargin: '0px 0px -8% 0px' });
+document.querySelectorAll('.prod-reveal').forEach(el => ioCards.observe(el));
+
+// при открытии/обновлении всегда начинаем с самого верха — сначала только персонаж и облачка
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+scrollTo(0, 0);
+
+// ===== первый экран: анимация по скроллу =====
+// 0 → 1 пока «трек» героя проезжает: заголовок уезжает в шапку, предметы вырастают из облака
+const heroTrack = document.getElementById('heroTrack');
+const slot = document.getElementById('titleSlot');
+const tagSlot = document.getElementById('tagSlot');
+const heroTitle = document.getElementById('heroTitle');
+const heroTag = document.getElementById('heroTag');
+const stageEl = document.getElementById('stage');
+const heroChar = document.getElementById('heroChar');
+const thoughts = [...document.querySelectorAll('#heroThoughts .th')];
+const cloud = stageEl.querySelector('.cloud');
+const pops = [...stageEl.querySelectorAll('.item')].map(item => ({ item, pop: item.querySelector('.pop') }));
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOutBack = t => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+
+// порядок появления: сумка, потом амаретто, потом гибрид  [начало, длительность] в долях прокрутки
+const POP = { bag: [.2, .42], am: [.38, .4], hy: [.52, .4] };
+
+// прогресс прокрутки трека 0..1
+const scrollProgress = () => clamp(-heroTrack.getBoundingClientRect().top / (heroTrack.offsetHeight - innerHeight));
+// после этой точки анимация доигрывает до конца сама
+const AUTO_FINISH = .5;
+
+function renderHero(p) {
+  const vh = innerHeight, vw = innerWidth;
+  const t = easeInOut(clamp(p / .6));          // общий ход: заголовок в шапку + облако на место
+
+  // --- «Juicy Fruit» + «набор для двоих» → в центр шапки ---
+  const navH = nav.offsetHeight;
+  const r = slot.getBoundingClientRect();
+  const dockW = vw < 700 ? 88 : 150;
+  const dockH = dockW * 780 / 2352;
+  const tagW = heroTag.offsetWidth, tagH = heroTag.offsetHeight;
+  const tagK = (vw < 700 ? 14 : 19) / parseFloat(getComputedStyle(heroTag).fontSize);
+  const blockH = dockH + tagH * tagK - 4;        // заголовок + подпись в шапке
+  const dockTop = (navH - blockH) / 2;
+
+  const k = lerp(1, dockW / r.width, t);
+  heroTitle.style.width = r.width + 'px';
+  heroTitle.style.transform = `translate3d(${lerp(r.left, (vw - dockW) / 2, t)}px,${lerp(r.top, dockTop, t)}px,0) scale(${k})`;
+
+  const tr = tagSlot.getBoundingClientRect();
+  const tk = lerp(1, tagK, t);
+  const tx = lerp(tr.left + (tr.width - tagW) / 2, (vw - tagW * tagK) / 2, t);
+  const ty = lerp(tr.top, dockTop + dockH - 4, t);
+  heroTag.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${tk})`;
+  heroTitle.classList.add('on'); heroTag.classList.add('on');
+
+  // --- персонаж: облако с предметами «выталкивает» её вправо за экран ---
+  const c = clamp(p / .4);
+  heroChar.style.transform = `translate3d(${c * c * 45}vw,${c * 6}vh,0) rotate(${c * 8}deg)`;
+  heroChar.style.opacity = 1 - clamp((c - .5) / .5);
+  // облачка-мысли не едут за ней — просто тают на месте, по очереди
+  thoughts.forEach((th, i) => {
+    const q = easeInOut(clamp(c * 1.8 - i * .25));
+    th.style.transform = `scale(${1 - q})`;
+    th.style.opacity = 1 - q;
+  });
+
+  // --- облако: в начале меньше и ниже заголовка, в конце — крупно на своём месте ---
+  stageEl.style.transform = 'none';
+  const st = stageEl.getBoundingClientRect();                 // «родное» положение
+  const cr = cloud.getBoundingClientRect();                   // центр облака — в координатах сцены
+  const cx = cr.left - st.left + cr.width / 2;
+  const cy = cr.top - st.top + cr.height / 2;
+  const startTop = tr.bottom + 18;
+  const s0 = clamp((vh - startTop - 16) / st.height, .3, .8);
+  const sy = Math.max(0, startTop - st.top);
+  const scale = lerp(s0, 1, t);
+  stageEl.style.transform = `translate3d(0,${sy * (1 - t)}px,0) scale(${scale})`;
+  stageEl.style.setProperty('--inv', 1 / scale);        // подсказки внутри сцены не уменьшаются вместе с ней
+  stageEl.classList.toggle('at-start', p < .03);        // «листай вниз» — только пока не начали листать
+
+  // --- предметы вырастают из центра облака ---
+  let allIn = true;
+  pops.forEach(({ item, pop }) => {
+    const [start, len] = POP[item.dataset.item];
+    const e = clamp((p - start) / len);
+    if (e < 1) allIn = false;
+    const s = e === 0 ? 0 : easeOutBack(e);
+    const dx = (cx - (item.offsetLeft + item.offsetWidth / 2)) * (1 - e);
+    const dy = (cy - (item.offsetTop + item.offsetHeight / 2)) * (1 - e);
+    pop.style.opacity = clamp(e * 4);
+    pop.style.transform = `translate3d(${dx}px,${dy}px,0) scale(${Math.max(s, .001)})`;
+  });
+  stageEl.classList.toggle('ready', allIn);
+  if (!allIn && stageEl.dataset.active) delete stageEl.dataset.active;
+}
+// показываемый прогресс:
+//  • до AUTO_FINISH — мягко следует за скроллом (инерция);
+//  • после — спокойно доигрывает до конца сам, по времени (FINISH_MS на всю оставшуюся половину)
+const FINISH_MS = 2600;
+const easeSine = k => -(Math.cos(Math.PI * k) - 1) / 2;
+let shown = 0, target = 0, running = false, tween = null;
+function tick(now) {
+  if (tween) {
+    const k = clamp((now - tween.start) / tween.dur);
+    shown = tween.from + (1 - tween.from) * easeSine(k);
+    if (k === 1) tween = null;
+  } else {
+    const d = target - shown;
+    shown = Math.abs(d) < .0005 ? target : shown + d * .08;
+  }
+  renderHero(shown);
+  running = !!tween || shown !== target;
+  if (running) requestAnimationFrame(tick);
+}
+let userScrolled = false;           // доводка — только после того, как человек сам начал листать
+['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, () => { userScrolled = true; }, { passive: true }));
+const requestHero = () => {
+  const p = scrollProgress();
+  if (p >= AUTO_FINISH && userScrolled) {
+    if (target !== 1) {               // запуск доводки
+      target = 1;
+      tween = { from: shown, start: performance.now(), dur: Math.max(900, FINISH_MS * (1 - shown) / (1 - AUTO_FINISH)) };
+    }
+  } else {
+    tween = null;                      // пользователь вернулся назад — снова следуем за скроллом
+    target = p;
+  }
+  if (!running) { running = true; requestAnimationFrame(tick); }
+};
+const heroFrame = () => renderHero(shown);   // перерисовать без изменения прогресса
+addEventListener('scroll', requestHero, { passive: true });
+addEventListener('resize', requestHero);
+addEventListener('load', requestHero);
+nav.addEventListener('transitionend', heroFrame); // шапка меняет высоту — подровнять заголовок
+addEventListener('resize', heroFrame);
+heroFrame();
+requestHero();
+
+// первый экран: наведение на предмет → он приближается, рисуется стрелка, появляется подпись
+const stage = document.getElementById('stage');
+const setActive = key => key ? (stage.dataset.active = key) : delete stage.dataset.active;
+let pointer = 'mouse';
+addEventListener('pointerdown', e => { pointer = e.pointerType; }, { capture: true });
+
+stage.querySelectorAll('.item').forEach(el => {
+  const key = el.dataset.item;
+  const hit = el.querySelector('.hit');        // зона по контуру предмета
+  hit.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') setActive(key); });
+  hit.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && stage.dataset.active === key) setActive(null); });
+  el.addEventListener('focus', () => { if (el.matches(':focus-visible')) setActive(key); }); // только с клавиатуры
+  el.addEventListener('blur', () => setActive(null));
+  // на телефоне — по тапу (повторный тап закрывает)
+  hit.addEventListener('click', e => {
+    if (pointer === 'mouse') return;
+    e.stopPropagation();
+    setActive(stage.dataset.active === key ? null : key);
+  });
+});
+document.addEventListener('click', () => { if (pointer !== 'mouse') setActive(null); });
+
+// ===== отзывы: бесконечная лента =====
+// копии отзывов слева и справа; когда уезжаем в копию — незаметно перескакиваем в оригинал
+const track = document.getElementById('rvTrack');
+const originals = [...track.children];
+const mkClone = el => { const c = el.cloneNode(true); c.setAttribute('aria-hidden', 'true'); return c; };
+track.prepend(...originals.map(mkClone));
+track.append(...originals.map(mkClone));
+
+const setWidth = () => originals[0].offsetLeft - track.children[0].offsetLeft;   // ширина одного набора
+const stepWidth = () => originals[1].offsetLeft - originals[0].offsetLeft;        // один отзыв + отступ
+const jumpTo = x => { track.style.scrollSnapType = 'none'; track.scrollLeft = x; track.offsetWidth; track.style.scrollSnapType = ''; };
+const recenter = () => {
+  const w = setWidth(), x = track.scrollLeft;
+  if (x < w * .5) jumpTo(x + w);
+  else if (x > w * 1.5) jumpTo(x - w);
+};
+const startPos = () => jumpTo(setWidth());
+startPos();
+addEventListener('load', startPos);
+addEventListener('resize', startPos);
+
+let settle;
+if ('onscrollend' in window) track.addEventListener('scrollend', recenter);
+else track.addEventListener('scroll', () => { clearTimeout(settle); settle = setTimeout(recenter, 140); }, { passive: true });
+
+const go = dir => track.scrollBy({ left: stepWidth() * dir, behavior: 'smooth' });
+document.querySelectorAll('.rv-nav button').forEach(b => b.addEventListener('click', () => { go(Number(b.dataset.dir)); restartAuto(); }));
+
+// лента сама листается по кругу; пауза, пока курсор или палец на ней
+let auto;
+const AUTO_OK = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const restartAuto = () => { clearInterval(auto); if (AUTO_OK) auto = setInterval(() => go(1), 4500); };
+const stopAuto = () => clearInterval(auto);
+track.addEventListener('pointerenter', stopAuto);
+track.addEventListener('pointerleave', restartAuto);
+track.addEventListener('touchstart', stopAuto, { passive: true });
+track.addEventListener('touchend', restartAuto, { passive: true });
+document.addEventListener('visibilitychange', () => document.hidden ? stopAuto() : restartAuto());
+restartAuto();

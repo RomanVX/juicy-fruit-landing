@@ -1,0 +1,16 @@
+# в репозиторий идут только файлы сайта
+/*
+!/.gitignore
+!/index.html
+!/css/
+!/js/
+!/images/
+/images/*
+!/images/Shopper.png
+!/images/amaretto.png
+!/images/bag-back-web.png
+!/images/char.png
+!/images/hybrid.png
+!/images/juicy-fruit-main.png
+!/images/logo-full.svg
+!/images/logo-satisfucktion.svg
