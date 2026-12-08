@@ -235,6 +235,9 @@ h3{font-family:var(--sans)}
 
 .stars{color:var(--amber);letter-spacing:3px}
 
+/* подсказки внизу экрана — только на телефоне */
+.hint-m{display:none}
+
 /* =========================================================
    ОБЩЕЕ ДЛЯ СЕКЦИЙ
    ========================================================= */
@@ -425,6 +428,9 @@ footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(
 }
 @media (max-width:700px){
   body{font-size:15px}
+  /* шапка не липнет: уезжает вместе со страницей */
+  .nav{position:absolute}
+  .nav.scrolled{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-color:transparent}
   .nav-in,.nav.scrolled .nav-in{height:86px}
   .logo,.nav.scrolled .logo{width:48px;height:48px}
   .brand-x,.nav.scrolled .brand-x{font-size:16px;margin-top:6px}
@@ -432,34 +438,50 @@ footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(
   /* компактная кнопка в шапке, чтобы по центру поместился «Juicy Fruit» */
   .btn--sm{--h:40px;gap:8px;padding:0 4px 0 14px;font-size:12px;letter-spacing:.05em}
   .btn--sm .btn-ico svg{width:14px;height:14px}
-  .hero-pin{padding-top:104px}
-  .title-slot{width:min(82vw,360px)}
-  .hero-intro{top:28px}
+  .hero-pin{padding-top:30px}
+  .title-slot{width:min(58vw,250px)}
+  .hero-intro{top:58px}
   .btn--lg{--h:58px;padding-left:26px}
-  .stage{aspect-ratio:1/1.08;margin-top:20px;margin-bottom:60px;width:min(100%, calc((100svh - 220px) / 1.08))}
+  /* сцена по центру экрана (шапки сверху уже нет), снизу место под подсказку */
+  .stage{--sw:min(100%, calc((100svh - 190px) / 1.08));width:var(--sw);aspect-ratio:1/1.08;margin:max(0px, calc(46svh - var(--sw) * .54 - 30px)) auto 0}
+  .stage .hint{display:none}
+  .hint-m{display:grid;justify-items:center;position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));z-index:4;pointer-events:none}
+  .hm{grid-area:1 / 1;opacity:0;transform:translateY(8px);transition:opacity .45s ease,transform .45s ease}
+  .hm .hint-pill{font-size:23px}
+  .hm .chev{display:block}
+  .hm-scroll .hint-pill{animation:hint-in .6s ease 2.5s backwards}
+  .hero-pin:has(.stage.at-start) .hm-scroll,
+  .hero-pin:has(.stage.ready:not([data-active])) .hm-tap{opacity:1;transform:none}
   .stage .cloud{left:4%;width:92%;top:4%;height:92%}
-  .char,.thoughts{right:-22vw;height:min(62svh,560px)}
-  .char{opacity:.9}
+  .char,.thoughts{right:-22vw;height:min(62svh,560px);z-index:2}   /* персонаж поверх облака */
+  .char img{-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 96%);mask-image:linear-gradient(180deg,#000 62%,transparent 96%)}
+  .th.t1{width:6%;left:50%;top:41%}
+  .th.t2{width:9%;left:39%;top:36%}
   .bag{left:23%;width:48%}
   .bottle{width:16%}
   .b-am{left:20%;top:40%}
   .b-hy{left:64%;top:31%}
   .stage[data-active="bag"] .bag{transform:translateY(-2%) scale(1.14)}
   .stage[data-active="am"] .b-am,.stage[data-active="hy"] .b-hy{transform:scale(1.18)}
-  .note .t{font-size:22px}
-  .note small{font-size:9px;letter-spacing:.1em}
-  .n-bag{left:auto;right:0;top:-6%;text-align:right}
-  .n-hy{left:auto;right:0;top:auto;bottom:-10%;text-align:right}
-  .n-am{right:auto;left:0;top:auto;bottom:-10%;text-align:left}
+  /* подпись — по центру под сценой, на пустом месте */
+  .note .t{font-size:30px}
+  .note small{font-size:10px;letter-spacing:.14em}
+  .n-bag,.n-hy,.n-am{left:0;right:0;top:calc(100% + 36px);bottom:auto;text-align:center}
   .sec{padding:90px 0}
   .set{padding-top:110px}
-  .prods{grid-template-columns:1fr}
-  .prods .prod-reveal{--d:0s}   /* в одну колонку каждая карточка появляется сама по мере прокрутки */
+  /* карточки листаются вбок, следующая выглядывает справа */
+  .prods,.lubes{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+    margin:0 -5vw;padding:4px 5vw 14px;scroll-padding:0 5vw;overscroll-behavior-x:contain}
+  .prods::-webkit-scrollbar,.lubes::-webkit-scrollbar{display:none}
+  .prod,.lube{flex:0 0 84vw;scroll-snap-align:start}
+  .prods .prod-reveal{--d:0s}
   .prod--hy{flex-direction:column}
-  .prod-media{height:300px}
+  .prod--hy .prod-media{flex:none}
+  .prod-media{height:280px}
   .frame{border-radius:32px;padding:44px 0 36px}
   .rv-track{padding:6px 22px 20px;scroll-padding:0 22px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
-  .lube{grid-template-columns:90px 1fr;gap:20px;padding:26px 22px}
+  .lube{display:block;padding:26px 22px}
+  .lube-media{display:none}   /* без фото — только описание */
   .lube-head .hand{font-size:34px}
   .facts{grid-template-columns:1fr 1fr}
   .facts li{border-left:0!important;border-top:1px solid var(--line)}
@@ -471,7 +493,9 @@ footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(
   .final{padding:70px 0 100px}
   .offer{grid-template-columns:1fr;gap:20px;padding:28px 22px 30px;border-radius:30px}
   .offer-media{width:min(100%,360px);margin:0 auto}
-  .offer-buy .btn{flex:1;justify-content:space-between}
+  .offer-buy{flex-direction:column;align-items:center;text-align:center;gap:18px}
+  .price{align-items:center}
+  .offer-buy .btn{width:min(100%,300px);justify-content:space-between}
   .foot{flex-direction:column;text-align:center}
   .foot-logo{width:120px}
 }

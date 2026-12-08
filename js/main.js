@@ -44,6 +44,7 @@ const POP = { bag: [.2, .42], am: [.38, .4], hy: [.52, .4] };
 const scrollProgress = () => clamp(-heroTrack.getBoundingClientRect().top / (heroTrack.offsetHeight - innerHeight));
 // после этой точки анимация доигрывает до конца сама
 const AUTO_FINISH = .5;
+const MOBILE = matchMedia('(max-width:700px)');
 
 function renderHero(p) {
   const vh = innerHeight, vw = innerWidth;
@@ -59,15 +60,22 @@ function renderHero(p) {
   const blockH = dockH + tagH * tagK - 4;        // заголовок + подпись в шапке
   const dockTop = (navH - blockH) / 2;
 
-  const k = lerp(1, dockW / r.width, t);
-  heroTitle.style.width = r.width + 'px';
-  heroTitle.style.transform = `translate3d(${lerp(r.left, (vw - dockW) / 2, t)}px,${lerp(r.top, dockTop, t)}px,0) scale(${k})`;
-
   const tr = tagSlot.getBoundingClientRect();
-  const tk = lerp(1, tagK, t);
-  const tx = lerp(tr.left + (tr.width - tagW) / 2, (vw - tagW * tagK) / 2, t);
-  const ty = lerp(tr.top, dockTop + dockH - 4, t);
-  heroTag.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${tk})`;
+  const mob = MOBILE.matches;
+  heroTitle.style.width = r.width + 'px';
+  if (mob) {
+    // телефон: шапка уезжает вместе со страницей, поэтому заголовок не «паркуется» в ней, а уходит вверх
+    const lift = (r.bottom + 40) * t;
+    heroTitle.style.transform = `translate3d(${r.left}px,${r.top - lift}px,0)`;
+    heroTag.style.transform = `translate3d(${tr.left + (tr.width - tagW) / 2}px,${tr.top - lift}px,0)`;
+  } else {
+    const k = lerp(1, dockW / r.width, t);
+    heroTitle.style.transform = `translate3d(${lerp(r.left, (vw - dockW) / 2, t)}px,${lerp(r.top, dockTop, t)}px,0) scale(${k})`;
+    const tk = lerp(1, tagK, t);
+    const tx = lerp(tr.left + (tr.width - tagW) / 2, (vw - tagW * tagK) / 2, t);
+    const ty = lerp(tr.top, dockTop + dockH - 4, t);
+    heroTag.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${tk})`;
+  }
   heroTitle.classList.add('on'); heroTag.classList.add('on');
 
   // --- персонаж: облако с предметами «выталкивает» её вправо за экран ---
@@ -87,11 +95,14 @@ function renderHero(p) {
   const cr = cloud.getBoundingClientRect();                   // центр облака — в координатах сцены
   const cx = cr.left - st.left + cr.width / 2;
   const cy = cr.top - st.top + cr.height / 2;
-  const startTop = tr.bottom + 18;
-  const s0 = clamp((vh - startTop - 16) / st.height, .3, .8);
+  const startTop = tr.bottom + (mob ? 12 : 18);
+  // на телефоне облако в начале поменьше и левее — «мысль» позади персонажа, снизу место под «листай вниз»
+  const s0 = mob ? clamp(Math.min(.68, (vh - startTop - 110) / st.height), .3, .8)
+                 : clamp((vh - startTop - 16) / st.height, .3, .8);
+  const sx = mob ? -.07 * vw : 0;
   const sy = Math.max(0, startTop - st.top);
   const scale = lerp(s0, 1, t);
-  stageEl.style.transform = `translate3d(0,${sy * (1 - t)}px,0) scale(${scale})`;
+  stageEl.style.transform = `translate3d(${sx * (1 - t)}px,${sy * (1 - t)}px,0) scale(${scale})`;
   stageEl.style.setProperty('--inv', 1 / scale);        // подсказки внутри сцены не уменьшаются вместе с ней
   stageEl.classList.toggle('at-start', p < .03);        // «листай вниз» — только пока не начали листать
 
