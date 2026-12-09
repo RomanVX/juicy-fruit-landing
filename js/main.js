@@ -69,6 +69,25 @@ const scrollProgress = () => clamp(-heroTrack.getBoundingClientRect().top / (her
 const AUTO_FINISH = .5;
 const MOBILE = matchMedia('(max-width:700px)');
 
+// компьютер: облачка-мысли — цепочкой от виска персонажа к правому верхнему краю большого облака
+// (облако стоит по центру, персонаж — у правого края, поэтому считаем по их реальному положению на старте)
+const thoughtsBox = document.getElementById('heroThoughts');
+function placeThoughts(st, s0, sy) {
+  const cs = getComputedStyle(cloud);
+  const cl = parseFloat(cs.left), ct = parseFloat(cs.top), cw = parseFloat(cs.width), ch = parseFloat(cs.height);
+  const ox = st.width / 2;                                 // transform-origin сцены: 50% 0
+  const cloudX = st.left + ox + (cl - ox) * s0, cloudY = st.top + sy + ct * s0;
+  const bx = cloudX + cw * s0 * .86, by = cloudY + ch * s0 * .18;     // край облака
+  const box = thoughtsBox.getBoundingClientRect();
+  const ax = box.left + box.width * .26, ay = box.top + box.height * .36;   // висок
+  [[.3, thoughts[0]], [.66, thoughts[1]]].forEach(([k, th]) => {
+    const w = th.offsetWidth, h = th.offsetHeight;
+    th.style.left = (lerp(ax, bx, k) - box.left - w / 2) + 'px';
+    th.style.top = (lerp(ay, by, k) - box.top - h / 2) + 'px';
+  });
+}
+const clearThoughts = () => thoughts.forEach(th => { th.style.left = th.style.top = ''; });
+
 function renderHero(p) {
   const vh = innerHeight, vw = innerWidth;
   const t = easeInOut(clamp(p / .6));          // общий ход: заголовок в шапку + облако на место
@@ -132,6 +151,7 @@ function renderHero(p) {
   const cy = cr.top - st.top + cr.height / 2;
   let scale;
   if (mob) {
+    clearThoughts();
     // телефон: в начале облако — «мысль» с заголовком внутри: его центр совпадает с центром «Juicy Fruit + набор для двоих»
     // ширина облака без учёта его анимации появления (getBoundingClientRect в этот момент даёт почти 0)
     const cw = parseFloat(getComputedStyle(cloud).width) || cr.width;
@@ -149,6 +169,7 @@ function renderHero(p) {
     const sy = Math.max(0, startTop - st.top);
     scale = lerp(s0, 1, t);
     stageEl.style.transform = `translate3d(0,${sy * (1 - t)}px,0) scale(${scale})`;
+    placeThoughts(st, s0, sy);
   }
   stageEl.style.setProperty('--inv', 1 / scale);        // подсказки внутри сцены не уменьшаются вместе с ней
   stageEl.classList.toggle('at-start', p < .03);        // «листай вниз» — только пока не начали листать
