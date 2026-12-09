@@ -26,6 +26,8 @@ const slot = document.getElementById('titleSlot');
 const tagSlot = document.getElementById('tagSlot');
 const heroTitle = document.getElementById('heroTitle');
 const heroTag = document.getElementById('heroTag');
+const heroPin = document.querySelector('.hero-pin');
+const heroHeader = document.getElementById('top');
 const stageEl = document.getElementById('stage');
 const heroChar = document.getElementById('heroChar');
 const thoughts = [...document.querySelectorAll('#heroThoughts .th')];
@@ -63,12 +65,24 @@ function renderHero(p) {
   const tr = tagSlot.getBoundingClientRect();
   const mob = MOBILE.matches;
   heroTitle.style.width = r.width + 'px';
+  // телефон: заголовок и подпись живут внутри закреплённого экрана и уезжают вместе с ним,
+  // на компьютере — fixed, «паркуются» в шапке
+  if (mob !== (heroTitle.parentNode === heroPin)) {
+    if (mob) heroPin.append(heroTitle, heroTag);
+    else heroHeader.before(heroTitle, heroTag);
+  }
   if (mob) {
-    // телефон: шапка уезжает вместе со страницей, поэтому заголовок не «паркуется» в ней, а уходит вверх
-    const lift = (r.bottom + 40) * t;
-    heroTitle.style.transform = `translate3d(${r.left}px,${r.top - lift}px,0)`;
-    heroTag.style.transform = `translate3d(${tr.left + (tr.width - tagW) / 2}px,${tr.top - lift}px,0)`;
+    // шапка уезжает со страницей; «Juicy Fruit» поднимается к верху экрана и остаётся,
+    // под ним проявляется «набор для двоих»
+    const pr = heroPin.getBoundingClientRect();
+    const TOP = 26;
+    const y = lerp(r.top - pr.top, TOP, t);
+    heroTitle.style.transform = `translate3d(${r.left - pr.left}px,${y}px,0)`;
+    const o = clamp((t - .45) / .55);
+    heroTag.style.opacity = o;
+    heroTag.style.transform = `translate3d(${(vw - tagW) / 2 - pr.left}px,${TOP + r.height + 2 + 14 * (1 - o)}px,0)`;
   } else {
+    heroTag.style.opacity = '';
     const k = lerp(1, dockW / r.width, t);
     heroTitle.style.transform = `translate3d(${lerp(r.left, (vw - dockW) / 2, t)}px,${lerp(r.top, dockTop, t)}px,0) scale(${k})`;
     const tk = lerp(1, tagK, t);

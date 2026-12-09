@@ -462,7 +462,8 @@ footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(
   /* облачка-мысли: от облака вниз к голове */
   .th.t2{width:7.9%;left:13.9%;top:-4.4%}
   .th.t1{width:5.1%;left:17.1%;top:10.6%}
-  .hero-tag{display:none}   /* «набор для двоих» на телефоне пока не показываем */
+  .hero-pin > .hero-title,.hero-pin > .hero-tag{position:absolute}   /* едут вместе с первым экраном */
+  .hero-tag{opacity:0}
   .bag{left:23%;width:48%}
   .bottle{width:16%}
   .b-am{left:20%;top:40%}
