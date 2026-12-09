@@ -440,7 +440,8 @@ footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(
   .btn--sm .btn-ico svg{width:14px;height:14px}
   .hero-pin{padding-top:30px}
   .title-slot{width:min(58vw,250px)}
-  .hero-intro{top:58px}
+  .hero-pin > .wrap{display:flow-root}   /* отступ сцены не сдвигает заголовок вниз */
+  .hero-intro{top:88px}
   .btn--lg{--h:58px;padding-left:26px}
   /* сцена по центру экрана (шапки сверху уже нет), снизу место под подсказку */
   .stage{--sw:min(100%, calc((100svh - 190px) / 1.08));width:var(--sw);aspect-ratio:1/1.08;margin:max(0px, calc(46svh - var(--sw) * .54 - 30px)) auto 0}
@@ -453,10 +454,10 @@ footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(
   .hero-pin:has(.stage.at-start) .hm-scroll,
   .hero-pin:has(.stage.ready:not([data-active])) .hm-tap{opacity:1;transform:none}
   .stage .cloud{left:4%;width:92%;top:4%;height:92%}
-  .char,.thoughts{right:-22vw;height:min(62svh,560px);z-index:2}   /* персонаж поверх облака */
+  .char,.thoughts{right:calc(-22vw - 50px);bottom:min(130px,15svh);height:min(62svh,560px);z-index:2}   /* персонаж поверх облака, выше и правее */
   .char img{-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 96%);mask-image:linear-gradient(180deg,#000 62%,transparent 96%)}
-  .th.t1{width:6%;left:50%;top:41%}
-  .th.t2{width:9%;left:39%;top:36%}
+  .th.t1{width:5%;left:36%;top:40%}
+  .th.t2{width:8%;left:27%;top:44%}
   .bag{left:23%;width:48%}
   .bottle{width:16%}
   .b-am{left:20%;top:40%}

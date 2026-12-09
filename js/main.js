@@ -95,7 +95,7 @@ function renderHero(p) {
   const cr = cloud.getBoundingClientRect();                   // центр облака — в координатах сцены
   const cx = cr.left - st.left + cr.width / 2;
   const cy = cr.top - st.top + cr.height / 2;
-  const startTop = tr.bottom + (mob ? 12 : 18);
+  const startTop = tr.bottom + (mob ? -6 : 18);
   // на телефоне облако в начале поменьше и левее — «мысль» позади персонажа, снизу место под «листай вниз»
   const s0 = mob ? clamp(Math.min(.68, (vh - startTop - 110) / st.height), .3, .8)
                  : clamp((vh - startTop - 16) / st.height, .3, .8);
