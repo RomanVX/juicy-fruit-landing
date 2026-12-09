@@ -132,7 +132,9 @@ h3{font-family:var(--sans)}
 .thought{display:block;width:100%;fill:#f8e3da;filter:drop-shadow(3px 4px 0 #d8466a);animation:thought-in .6s cubic-bezier(.3,1.6,.5,1) both}
 .th.t1 .thought{animation-delay:1.2s}
 .th.t2 .thought{animation-delay:1.45s}
-@keyframes thought-in{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
+@keyframes thought-in{from{opacity:0;transform:scale(0)}}   /* финал = собственные opacity/transform элемента */
+
+@keyframes title-in{from{opacity:0;transform:translateY(12px) scale(.85)}}
 
 /* сцена */
 .stage{position:relative;width:min(100%, calc((100vh - 205px) * 1.475));margin:22px auto 0;aspect-ratio:1180/800;transform-origin:50% 0;will-change:transform}
@@ -464,6 +466,10 @@ footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(
   .th.t1{width:5.1%;left:17.1%;top:10.6%}
   .hero-pin > .hero-title,.hero-pin > .hero-tag{position:absolute}   /* едут вместе с первым экраном */
   .hero-tag{opacity:0}
+  /* загрузка: персонаж → облачка-мысли → облако → последним «Juicy Fruit» */
+  .thought{opacity:.8}
+  .hero-title a{animation:title-in .8s cubic-bezier(.3,1.4,.5,1) 2.45s backwards}
+  .hm-scroll .hint-pill{animation-delay:3.1s}
   .bag{left:23%;width:48%}
   .bottle{width:16%}
   .b-am{left:20%;top:40%}
