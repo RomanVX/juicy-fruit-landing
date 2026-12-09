@@ -498,6 +498,13 @@ footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(
   .prod,.lube{flex:0 0 84vw;scroll-snap-align:start}
   .prods{padding-top:14px;margin-top:-10px}   /* запас сверху, чтобы карточку не обрезало */
   .prod:hover{transform:none}                  /* на телефоне «наведение» залипает после тапа — без подъёма */
+  /* свечение и наклон предмета — у карточки, выбранной в ленте; тап ничего не меняет */
+  .prod:hover{border-color:var(--line);box-shadow:none}
+  .prod:hover .prod-media::before{opacity:0;transform:translate(-50%,-50%) scale(.6)}
+  .prod:hover .prod-media .cut{transform:none}
+  .prod.cur{border-color:rgba(var(--glow),.35)}
+  .prod.cur .prod-media::before{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .prod.cur .prod-media .cut{transform:translateY(-6px) rotate(-3deg)}
   .prods.settled > *{animation:none}
   .prods.settled.nudge > *,.lubes.nudge > *{animation:nudge 1.2s cubic-bezier(.45,0,.25,1)}
   .prods .prod-reveal{--d:0s}

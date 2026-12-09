@@ -29,6 +29,13 @@ const ioCards = new IntersectionObserver(entries => entries.forEach(e => {
 }), { threshold: .3, rootMargin: '0px 0px -8% 0px' });
 document.querySelectorAll('.prod-reveal').forEach(el => ioCards.observe(el));
 
+// телефон: «выбранная» карточка (та, что в ленте целиком на экране) подсвечивается сама, без тапа
+const prodRow = document.querySelector('.prods');
+const ioCur = new IntersectionObserver(entries => entries.forEach(e => {
+  e.target.classList.toggle('cur', MOBILE.matches && e.intersectionRatio >= .6);
+}), { root: prodRow, threshold: [0, .6, 1] });
+[...prodRow.children].forEach(el => ioCur.observe(el));
+
 // при открытии/обновлении всегда начинаем с самого верха — сначала только персонаж и облачка
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 scrollTo(0, 0);
