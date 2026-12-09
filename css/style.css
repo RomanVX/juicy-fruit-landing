@@ -422,6 +422,8 @@ footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(
 @keyframes media-in{from{opacity:0;transform:translateY(50px) scale(.55) rotate(-8deg)}55%{opacity:1}to{opacity:1;transform:none}}
 @keyframes text-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 
+@keyframes nudge{0%{transform:none}40%{transform:translateX(-72px)}70%{transform:translateX(8px)}100%{transform:none}}
+
 /* =========================================================
    АДАПТИВ
    ========================================================= */
@@ -494,6 +496,10 @@ footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(
     margin:0 -5vw;padding:4px 5vw 14px;scroll-padding:0 5vw;overscroll-behavior-x:contain}
   .prods::-webkit-scrollbar,.lubes::-webkit-scrollbar{display:none}
   .prod,.lube{flex:0 0 84vw;scroll-snap-align:start}
+  .prods{padding-top:14px;margin-top:-10px}   /* запас сверху, чтобы карточку не обрезало */
+  .prod:hover{transform:none}                  /* на телефоне «наведение» залипает после тапа — без подъёма */
+  .prods.settled > *{animation:none}
+  .prods.settled.nudge > *,.lubes.nudge > *{animation:nudge 1.2s cubic-bezier(.45,0,.25,1)}
   .prods .prod-reveal{--d:0s}
   .prod--hy{flex-direction:column}
   .prod--hy .prod-media{flex:none}

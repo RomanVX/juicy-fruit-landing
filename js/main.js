@@ -5,13 +5,27 @@ addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
 // плавное появление блоков
+// карусели на телефоне («Что в наборе», «Про смазки»): карточки появляются все сразу,
+// потом лента один раз «подёргивается» вбок — подсказка, что её можно листать
+const revealRow = (el, obs) => {
+  const row = el.parentElement;
+  const group = row.matches('.prods, .lubes') ? [...row.children] : [el];
+  group.forEach(c => { c.classList.add('in'); obs.unobserve(c); });
+  if (group.length > 1 && MOBILE.matches && !row.dataset.nudged && row.scrollWidth > row.clientWidth + 10) {
+    row.dataset.nudged = '1';
+    setTimeout(() => {
+      row.classList.add('settled', 'nudge');   // settled: анимация появления уже отыграла и не перезапустится
+      setTimeout(() => row.classList.remove('nudge'), 1300);
+    }, 1400);
+  }
+};
 const io = new IntersectionObserver(entries => entries.forEach(e => {
-  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  if (e.isIntersecting) revealRow(e.target, io);
 }), { threshold: .12 });
 document.querySelectorAll('.rv-in').forEach(el => io.observe(el));
 // карточки «Что в наборе» — запускаем, когда блок реально на экране (не во время анимации первого экрана)
 const ioCards = new IntersectionObserver(entries => entries.forEach(e => {
-  if (e.isIntersecting) { e.target.classList.add('in'); ioCards.unobserve(e.target); }
+  if (e.isIntersecting) revealRow(e.target, ioCards);
 }), { threshold: .3, rootMargin: '0px 0px -8% 0px' });
 document.querySelectorAll('.prod-reveal').forEach(el => ioCards.observe(el));
 
