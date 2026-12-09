@@ -95,14 +95,24 @@ function renderHero(p) {
   const cr = cloud.getBoundingClientRect();                   // центр облака — в координатах сцены
   const cx = cr.left - st.left + cr.width / 2;
   const cy = cr.top - st.top + cr.height / 2;
-  const startTop = tr.bottom + (mob ? -6 : 18);
-  // на телефоне облако в начале поменьше и левее — «мысль» позади персонажа, снизу место под «листай вниз»
-  const s0 = mob ? clamp(Math.min(.68, (vh - startTop - 110) / st.height), .3, .8)
-                 : clamp((vh - startTop - 16) / st.height, .3, .8);
-  const sx = mob ? -.07 * vw : 0;
-  const sy = Math.max(0, startTop - st.top);
-  const scale = lerp(s0, 1, t);
-  stageEl.style.transform = `translate3d(${sx * (1 - t)}px,${sy * (1 - t)}px,0) scale(${scale})`;
+  let scale;
+  if (mob) {
+    // телефон: в начале облако — «мысль» с заголовком внутри: его центр совпадает с центром «Juicy Fruit + набор для двоих»
+    // ширина облака без учёта его анимации появления (getBoundingClientRect в этот момент даёт почти 0)
+    const cw = parseFloat(getComputedStyle(cloud).width) || cr.width;
+    const s0 = clamp(.62 * vw / cw, .3, 1);
+    const ox = st.width / 2;                                   // transform-origin: 50% 0
+    const tx = vw / 2 - st.left - ox - (cx - ox) * s0;
+    const ty = (r.top + tr.bottom) / 2 - st.top - cy * s0;
+    scale = lerp(s0, 1, t);
+    stageEl.style.transform = `translate3d(${tx * (1 - t)}px,${ty * (1 - t)}px,0) scale(${scale})`;
+  } else {
+    const startTop = tr.bottom + 18;
+    const s0 = clamp((vh - startTop - 16) / st.height, .3, .8);
+    const sy = Math.max(0, startTop - st.top);
+    scale = lerp(s0, 1, t);
+    stageEl.style.transform = `translate3d(0,${sy * (1 - t)}px,0) scale(${scale})`;
+  }
   stageEl.style.setProperty('--inv', 1 / scale);        // подсказки внутри сцены не уменьшаются вместе с ней
   stageEl.classList.toggle('at-start', p < .03);        // «листай вниз» — только пока не начали листать
 
