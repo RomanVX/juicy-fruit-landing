@@ -103,10 +103,12 @@ function renderHero(p) {
     const s0 = clamp(.62 * vw / cw, .3, 1);
     const ox = st.width / 2;                                   // transform-origin: 50% 0
     const tx = vw / 2 - st.left - ox - (cx - ox) * s0;
-    const ty = (r.top + tr.bottom) / 2 - st.top - cy * s0;
+    const ty = (r.top + r.bottom) / 2 - st.top - cy * s0;   // «Juicy Fruit» — по центру облака
     scale = lerp(s0, 1, t);
+    cloud.style.opacity = lerp(.8, 1, t);                     // в начале облако слегка прозрачное
     stageEl.style.transform = `translate3d(${tx * (1 - t)}px,${ty * (1 - t)}px,0) scale(${scale})`;
   } else {
+    cloud.style.opacity = '';
     const startTop = tr.bottom + 18;
     const s0 = clamp((vh - startTop - 16) / st.height, .3, .8);
     const sy = Math.max(0, startTop - st.top);

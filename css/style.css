@@ -455,13 +455,14 @@ footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(
   .hero-pin:has(.stage.ready:not([data-active])) .hm-tap{opacity:1;transform:none}
   .stage .cloud{left:4%;width:92%;top:4%;height:92%}
   /* персонаж по центру под облаком, низ уходит за край экрана */
-  .char,.thoughts{left:-14vw;right:auto;top:80vw;bottom:auto;width:129vw;height:auto;z-index:2}
+  .char,.thoughts{left:-4vw;right:auto;top:82vw;bottom:auto;width:110vw;height:auto;z-index:2}
   /* плавно растворяется к низу экрана (точки градиента считаются от верха картинки) */
-  .char img{-webkit-mask-image:linear-gradient(180deg,#000 calc(100svh - 80vw - 260px),transparent calc(100svh - 80vw - 40px));
-            mask-image:linear-gradient(180deg,#000 calc(100svh - 80vw - 260px),transparent calc(100svh - 80vw - 40px))}
+  .char img{-webkit-mask-image:linear-gradient(180deg,#000 calc(100svh - 82vw - 260px),transparent calc(100svh - 82vw - 40px));
+            mask-image:linear-gradient(180deg,#000 calc(100svh - 82vw - 260px),transparent calc(100svh - 82vw - 40px))}
   /* облачка-мысли: от облака вниз к голове */
-  .th.t2{width:6.7%;left:19.5%;top:-2.4%}
-  .th.t1{width:4.3%;left:22%;top:10.3%}
+  .th.t2{width:7.9%;left:13.9%;top:-4.4%}
+  .th.t1{width:5.1%;left:17.1%;top:10.6%}
+  .hero-tag{display:none}   /* «набор для двоих» на телефоне пока не показываем */
   .bag{left:23%;width:48%}
   .bottle{width:16%}
   .b-am{left:20%;top:40%}
