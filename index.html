@@ -8,9 +8,7 @@
 <meta name="theme-color" content="#16060a">
 <meta name="robots" content="noindex, nofollow">  <!-- черновик: не индексировать -->
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=MonteCarlo&family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css?v=1796820372">
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -288,8 +286,42 @@
     <span>Производитель ООО «Биомед-Нутришн» · Россия</span>
     <span class="age">18+</span>
   </div>
+  <div class="wrap" style="display:block;text-align:center;font-size:12.5px;line-height:1.6;opacity:.75;padding-top:10px;padding-bottom:6px">
+    Продавец: ИП Калятин Максим Дмитриевич · ИНН 774300338874 · ОГРНИП 323774600553452 · <a href="mailto:romanvxvx@yandex.ru" style="color:inherit">romanvxvx@yandex.ru</a><br>
+    <a href="/contacts.html" style="color:inherit">Контакты и реквизиты</a> · <a href="/privacy.html" style="color:inherit">Политика конфиденциальности</a> · Товары только для лиц старше 18 лет
+  </div>
 </footer>
 
 <script src="js/main.js?v=1796820372"></script>
+<!-- 18+: подтверждение возраста (запоминается в браузере, общий ключ для stlubes.ru) -->
+<style>
+#age18{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(10,4,8,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#age18.on{display:flex}
+#age18 .ag-card{max-width:420px;width:100%;background:#fff;color:#1b1014;border-radius:22px;padding:30px 26px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45);font-family:inherit}
+#age18 .ag-badge{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:3px solid #c2185b;color:#c2185b;font-weight:800;font-size:22px;margin-bottom:14px}
+#age18 h2{margin:0 0 8px;font-size:21px;line-height:1.25}
+#age18 p{margin:0 0 20px;font-size:14.5px;line-height:1.5;color:#5a4a50}
+#age18 .ag-btns{display:flex;gap:10px;flex-wrap:wrap}
+#age18 button{flex:1 1 140px;border:0;border-radius:14px;padding:14px 16px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+#age18 .ag-yes{background:#c2185b;color:#fff}
+#age18 .ag-no{background:#f1e8eb;color:#1b1014}
+</style>
+<div id="age18" role="dialog" aria-modal="true" aria-labelledby="age18t">
+  <div class="ag-card">
+    <div class="ag-badge">18+</div>
+    <h2 id="age18t">Вам уже исполнилось 18&nbsp;лет?</h2>
+    <p>На сайте представлены товары для взрослых (интимная косметика). Подтвердите, что вам есть 18&nbsp;лет.</p>
+    <div class="ag-btns">
+      <button type="button" class="ag-yes">Да, мне есть 18</button>
+      <button type="button" class="ag-no">Нет</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){var g=document.getElementById('age18');var ok=false;try{ok=localStorage.getItem('age18')==='1'}catch(e){}
+if(ok)return;g.classList.add('on');document.documentElement.style.overflow='hidden';
+g.querySelector('.ag-yes').onclick=function(){try{localStorage.setItem('age18','1')}catch(e){}g.classList.remove('on');document.documentElement.style.overflow=''};
+g.querySelector('.ag-no').onclick=function(){location.href='https://ya.ru/'};g.querySelector('.ag-yes').focus();})();
+</script>
 </body>
 </html>
