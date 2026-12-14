@@ -328,6 +328,8 @@ restartAuto();
     if (!d) return;
     if (Number.isFinite(+d.total) && +d.total > 0) total = +d.total;
     if (Number.isFinite(+d.left)) left = +d.left;
+    const test = new URLSearchParams(location.search).get('stock');   // ?stock=1200 — только посмотреть цвет
+    if (test !== null && Number.isFinite(+test)) left = +test;
     render();
   }).catch(() => {});
 })();
