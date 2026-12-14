@@ -293,3 +293,41 @@ track.addEventListener('touchstart', stopAuto, { passive: true });
 track.addEventListener('touchend', restartAuto, { passive: true });
 document.addEventListener('visibilitychange', () => document.hidden ? stopAuto() : restartAuto());
 restartAuto();
+
+// ===== остаток наборов: число из stock.json, полоска заполняется при появлении на экране =====
+(() => {
+  const box = document.getElementById('stock');
+  if (!box) return;
+  const fill = document.getElementById('stockFill'), bar = box.querySelector('.stock-bar');
+  const nf = n => n.toLocaleString('ru-RU').replace(/\s/g, '\u00a0');
+  // контрольные точки (доля остатка → цвет), между ними — плавный переход
+  const STOPS = [[0.5, [229, 51, 42]], [0.75, [255, 122, 46]], [1, [255, 207, 61]]];
+  const colorAt = f => {
+    if (f <= STOPS[0][0]) return STOPS[0][1];
+    for (let i = 1; i < STOPS.length; i++) {
+      const [f1, c1] = STOPS[i], [f0, c0] = STOPS[i - 1];
+      if (f <= f1) { const k = (f - f0) / (f1 - f0); return c0.map((v, j) => Math.round(v + (c1[j] - v) * k)); }
+    }
+    return STOPS[STOPS.length - 1][1];
+  };
+  let total = +box.dataset.total || 2500, left = +box.dataset.left, shown = false;
+  const render = () => {
+    left = Math.max(0, Math.min(total, left));
+    const f = total ? left / total : 0;
+    box.style.setProperty('--sc', `rgb(${colorAt(f).join(',')})`);
+    document.getElementById('stockLeft').textContent = nf(left);
+    document.getElementById('stockTotal').textContent = nf(total);
+    bar.setAttribute('aria-valuemax', total); bar.setAttribute('aria-valuenow', left);
+    if (shown) fill.style.setProperty('--w', (f * 100).toFixed(2) + '%');
+  };
+  render();
+  new IntersectionObserver((es, io) => {
+    if (es.some(e => e.isIntersecting)) { shown = true; render(); io.disconnect(); }
+  }, { threshold: 0.3 }).observe(bar);
+  fetch('stock.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d) return;
+    if (Number.isFinite(+d.total) && +d.total > 0) total = +d.total;
+    if (Number.isFinite(+d.left)) left = +d.left;
+    render();
+  }).catch(() => {});
+})();

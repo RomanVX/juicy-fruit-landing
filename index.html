@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex, nofollow">  <!-- черновик: не индексировать -->
 
 <link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=1797254284">
+<link rel="stylesheet" href="css/style.css?v=1797254589">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -273,6 +273,12 @@
           <li><span class="thumb"><div class="cut" style="--x:556;--y:136;--w:388;--h:1704"><img src="images/hybrid.webp" alt="" loading="lazy" width="1500" height="2009"></div></span><span><b>Hybrid Lube, 100 мл</b><small>интимный гель-крем с кокосом и алоэ</small></span></li>
         </ul>
 
+        <!-- сколько наборов осталось: число берётся из stock.json (запасное значение — в data-left) -->
+        <div class="stock" id="stock" data-total="2500" data-left="2500">
+          <div class="stock-head"><span class="stock-label">Осталось наборов</span><span class="stock-val"><b id="stockLeft">2&nbsp;500</b> из <span id="stockTotal">2&nbsp;500</span></span></div>
+          <div class="stock-bar" role="progressbar" aria-label="Осталось наборов" aria-valuemin="0" aria-valuemax="2500" aria-valuenow="2500"><i class="stock-fill" id="stockFill"></i></div>
+        </div>
+
         <div class="offer-buy">
           <div class="price"><span class="price-label">Цена набора</span><span class="price-val">2&nbsp;499&nbsp;₽</span></div>
           <a class="btn btn--lg" href="/delivery.html" id="buyBtn"><span class="btn-label">Купить</span><span class="btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
@@ -294,7 +300,7 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=1797254284"></script>
+<script src="js/main.js?v=1797254589"></script>
 <!-- 18+: подтверждение возраста (запоминается в браузере, общий ключ для stlubes.ru) -->
 <style>
 #age18{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(10,4,8,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}

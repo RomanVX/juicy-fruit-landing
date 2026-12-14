@@ -398,6 +398,17 @@ section{position:relative}
 .offer-list b{display:block;font-size:16px;font-weight:600}
 .offer-list small{font-size:13px;color:var(--muted)}
 
+/* остаток наборов: полоска жёлтая → оранжевая (¾) → красная (½), цвет и длину задаёт JS */
+.stock{margin-top:26px}
+.stock-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.stock-label{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.stock-val{font-size:14px;color:var(--muted);white-space:nowrap}
+.stock-val b{font-size:20px;font-weight:700;color:var(--sc,#ffcf3d);transition:color 1.2s ease}
+.stock-bar{position:relative;height:12px;border-radius:999px;background:rgba(251,238,227,.08);box-shadow:inset 0 1px 2px rgba(0,0,0,.45);overflow:hidden}
+.stock-fill{position:absolute;left:0;top:0;bottom:0;width:var(--w,0%);border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),var(--sc,#ffcf3d);
+  box-shadow:0 0 14px var(--sc,#ffcf3d);
+  transition:width 1.6s cubic-bezier(.2,.7,.2,1),background-color 1.2s ease,box-shadow 1.2s ease}
 .offer-buy{margin-top:30px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .price{display:flex;flex-direction:column}
 .price-label{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
@@ -537,6 +548,8 @@ footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(
   .offer-title{margin-left:auto;margin-right:auto}
   .offer-sub{font-size:11px;letter-spacing:.14em;text-align:center}
   /* цена и кнопка — отдельная плашка: цена по центру, под ней кнопка во всю ширину */
+  .stock{margin-top:22px}
+  .stock-label{font-size:11px;letter-spacing:.14em}
   .offer-buy{flex-direction:column;align-items:stretch;gap:18px;margin-top:28px;padding:22px 18px 18px;border-radius:26px;text-align:center;
     background:radial-gradient(90% 120% at 50% 0%,rgba(245,169,59,.14),transparent 70%),rgba(255,255,255,.03);border:1px solid rgba(245,169,59,.28)}
   .price{align-items:center;gap:2px}
