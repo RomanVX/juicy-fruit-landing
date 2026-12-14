@@ -301,7 +301,7 @@ restartAuto();
   const fill = document.getElementById('stockFill'), bar = box.querySelector('.stock-bar');
   const nf = n => n.toLocaleString('ru-RU').replace(/\s/g, '\u00a0');
   // контрольные точки (доля остатка → цвет), между ними — плавный переход
-  const STOPS = [[0.5, [229, 51, 42]], [0.75, [255, 122, 46]], [1, [255, 207, 61]]];
+  const STOPS = [[0.2, [196, 12, 28]], [0.5, [229, 51, 42]], [0.75, [255, 122, 46]], [1, [255, 207, 61]]];
   const colorAt = f => {
     if (f <= STOPS[0][0]) return STOPS[0][1];
     for (let i = 1; i < STOPS.length; i++) {
