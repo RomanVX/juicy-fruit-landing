@@ -367,6 +367,32 @@ section{position:relative}
 .howto-note{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 
 /* =========================================================
+   ВОПРОСЫ И ОТВЕТЫ — раскрывающийся список (<details>)
+   ========================================================= */
+.faq{padding-top:20px}
+.faq-list{max-width:860px;margin:0 auto;display:grid;gap:14px}
+.faq-item{border:1px solid var(--line);border-radius:24px;background:#261014;transition:border-color .3s ease,background .3s ease}
+.faq-item[open]{border-color:rgba(245,169,59,.4);background:#2c1217}
+.faq-item summary{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 26px;cursor:pointer;list-style:none;
+  font-size:18px;font-weight:600;line-height:1.35}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:hover{color:var(--amber)}
+.faq-item summary:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:24px}
+.faq-ico{flex:none;position:relative;width:34px;height:34px;border-radius:50%;background:rgba(245,169,59,.12);transition:transform .35s cubic-bezier(.2,.7,.2,1),background .3s ease}
+.faq-ico::before,.faq-ico::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:2px;margin:-1px 0 0 -7px;border-radius:2px;background:var(--amber)}
+.faq-ico::after{transform:rotate(90deg)}
+.faq-item[open] .faq-ico{transform:rotate(45deg);background:rgba(245,169,59,.22)}
+.faq-a{padding:0 26px 24px;color:var(--muted);font-size:16px;line-height:1.6}
+.faq-a p+p{margin-top:10px}
+.faq-a ul{display:grid;gap:8px}
+.faq-a li{position:relative;padding-left:20px}
+.faq-a li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.faq-a b{color:var(--text)}
+.faq-contact{margin-top:16px}
+.faq-item[open] .faq-a{animation:faq-in .35s ease}
+@keyframes faq-in{from{opacity:0;transform:translateY(-6px)}}
+
+/* =========================================================
    ФИНАЛ + ПОДВАЛ
    ========================================================= */
 .final{padding:110px 0 150px;overflow:hidden;
@@ -542,6 +568,10 @@ footer{border-top:1px solid var(--line);padding:30px 0;font-size:13px;color:var(
   .steps{grid-template-columns:1fr;gap:18px}
   .howto{padding:28px 22px}
   .final{padding:70px 0 100px}
+  .faq{padding-top:0}
+  .faq-item summary{padding:18px 18px 18px 20px;font-size:16px;gap:14px}
+  .faq-a{padding:0 20px 20px;font-size:15px}
+  .faq-ico{width:30px;height:30px}
   .offer{grid-template-columns:1fr;gap:20px;padding:28px 22px 30px;border-radius:30px}
   .offer-media{width:min(100%,360px);margin:0 auto}
   .offer-body .tag{text-align:center}
