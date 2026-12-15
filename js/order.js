@@ -1,16 +1,21 @@
 'use strict';
 // Оформление заказа: окно с формой → /api/order (сервер заказов на этом же домене) → оплата ЮKassa.
+// Пункт выдачи выбирается на отдельном экране с картой (MapLibre + OpenFreeMap, библиотека лежит в vendor/
+// и грузится только при открытии карты). Пункты Ozon — с нашего сервера (/api/pvz), с координатами.
 // Пока продажи не открыты (config.open = false), кнопки «Купить» ведут на /delivery.html.
-// Пробный заказ: /skazka/?shoptest=<код> — тестовый самовывоз без доставки.
+// Пробный заказ: /skazka/?shoptest=<код> — открывает окно и добавляет тестовый самовывоз.
 (function () {
   const $ = id => document.getElementById(id);
   const rub = n => n == null ? '—' : Math.round(n).toLocaleString('ru-RU') + ' ₽';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const TEST = new URLSearchParams(location.search).get('shoptest') || '';
   const NAMES = { cdek: 'СДЭК', ozon: 'Ozon', test: 'Самовывоз (тест)' };
+  const POPULAR = ['Москва', 'Санкт-Петербург', 'Казань', 'Екатеринбург', 'Новосибирск', 'Краснодар', 'Нижний Новгород'];
+  const MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
+  const MOBILE = () => matchMedia('(max-width:760px)').matches;
 
   let CFG = null;
-  const S = { service: null, city: null, pvz: null, ship: null, pvzList: [] };
+  const S = { service: null, city: null, pvz: null, ship: null };
   const dlg = $('orderDlg');
 
   async function init() {
@@ -20,6 +25,7 @@
     $('odShip').innerHTML = services.map((s, i) =>
       `<label class="od-opt"><input type="radio" name="odService" value="${s}"${i ? '' : ' checked'}> ${NAMES[s] || s}</label>`).join('');
     $('odShip').hidden = services.length < 2;
+    $('odFree').hidden = !CFG.ship_free;
     document.querySelectorAll('input[name=odService]').forEach(r => r.addEventListener('change', setService));
     setService();
     document.querySelectorAll('[data-buy]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); open(); }));
@@ -33,34 +39,299 @@
   }
   $('odClose').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('cancel', e => { if (!$('odMapV').hidden) { e.preventDefault(); closeMap(); } });
+  dlg.addEventListener('close', closeMap);
 
   function setService() {
     S.service = (document.querySelector('input[name=odService]:checked') || {}).value;
-    S.city = S.pvz = S.ship = null; $('odCity').value = ''; resetPvz('Сначала выберите город');
+    S.city = S.pvz = S.ship = null;
     const test = S.service === 'test';
-    $('odWhere').hidden = test;
-    if (test) { S.city = { code: TEST, name: 'Тест' }; loadPvz(true); }
-    recalc();
+    $('odPick').hidden = test;
+    if (test) {
+      S.city = { code: TEST, name: 'Тест' };
+      fetch(`/api/pvz?service=test&city=${encodeURIComponent(TEST)}`).then(r => r.json())
+        .then(r => { S.pvz = (r.points || [])[0] || null; quote(); }).catch(() => {});
+    }
+    renderPick(); recalc();
   }
 
   function qty(d) {
     const q = Math.min(CFG.max_qty || 5, Math.max(1, (+$('odQty').value || 1) + d));
+    if (q === +$('odQty').value) return;
     $('odQty').value = q; S.ship = null; quote();
   }
   $('odMinus').addEventListener('click', () => qty(-1));
   $('odPlus').addEventListener('click', () => qty(1));
 
+  const freeTag = days => `<span class="is-free">Бесплатно</span>${days ? ' · ' + esc(days) : ''}`;
   function recalc() {
     const q = +$('odQty').value || 1, goods = CFG.price * q;
     $('odGoods').textContent = rub(goods);
-    $('odShipSum').textContent = S.ship ? (S.ship.cost ? rub(S.ship.cost) : 'бесплатно') + (S.ship.days ? ` · ${S.ship.days}` : '') : '—';
-    $('odTotal').textContent = S.ship ? rub(goods + S.ship.cost) : rub(goods) + ' + доставка';
+    if (S.ship) $('odShipSum').innerHTML = S.ship.cost ? rub(S.ship.cost) + (S.ship.days ? ' · ' + esc(S.ship.days) : '') : freeTag(S.ship.days);
+    else $('odShipSum').innerHTML = CFG.ship_free ? freeTag('') : 'после выбора пункта';
+    $('odTotal').textContent = S.ship ? rub(goods + S.ship.cost) : CFG.ship_free ? rub(goods) : rub(goods) + ' + доставка';
   }
 
-  // ── город и пункт выдачи ──
+  function pvzMeta(p, ship) {
+    return [p.work_time, p.note, ship && ship.days ? 'доставка ' + ship.days : ''].filter(Boolean).join(' · ');
+  }
+  function renderPick() {
+    const b = $('odPick');
+    if (S.pvz && S.service !== 'test') {
+      $('odPickT').innerHTML = `<b>${esc(S.pvz.address)}</b><small>${esc(S.city.name)} · ${esc(pvzMeta(S.pvz, S.ship))}</small>`;
+      b.querySelector('.od-pick-a').textContent = 'Изменить';
+      b.classList.add('is-set');
+    } else {
+      $('odPickT').innerHTML = '<b>Выбрать пункт выдачи Ozon</b><small>Более 90 000 пунктов по России · на карте или списком</small>';
+      b.querySelector('.od-pick-a').textContent = '›';
+      b.classList.remove('is-set');
+    }
+  }
+
+  async function fetchQuote(p, city) {
+    const r = await (await fetch(`/api/quote?service=${S.service}&city=${encodeURIComponent((city || S.city).code)}` +
+      `&pvz=${encodeURIComponent(p.code)}&qty=${+$('odQty').value || 1}`)).json();
+    if (r.error) throw new Error(r.error);
+    return r;
+  }
+  async function quote() {
+    recalc();
+    if (!S.city || !S.pvz) return;
+    $('odShipSum').textContent = '…'; $('odErr').textContent = '';
+    try { S.ship = await fetchQuote(S.pvz); } catch (e) { S.ship = null; $('odErr').textContent = 'Не удалось рассчитать доставку: ' + e.message; }
+    renderPick(); recalc();
+  }
+
+  // ═════════════ экран выбора пункта на карте ═════════════
+  const M = { map: null, ready: null, ok: false, pts: [], city: null, sel: -1, selShip: null, q: 0, me: null, meMarker: null };
+
+  $('odPick').addEventListener('click', openMap);
+  $('odBack').addEventListener('click', closeMap);
+
+  function openMap() {
+    $('odForm').hidden = true; $('odMapV').hidden = false; dlg.classList.add('od--map');
+    $('odErr').textContent = '';
+    ensureMap();
+    if (M.map) requestAnimationFrame(() => M.map.resize());
+    if (S.city && M.city !== S.city.code) setCity(S.city);
+    else if (!M.pts.length) showStart();
+    if (S.pvz && M.city === (S.city || {}).code) { const i = M.pts.findIndex(p => p.code === S.pvz.code); if (i >= 0) select(i, true); }
+    if (!MOBILE() && !M.pts.length) $('odCity').focus();
+  }
+  function closeMap() {
+    if ($('odMapV').hidden) return;
+    $('odMapV').hidden = true; $('odForm').hidden = false; dlg.classList.remove('od--map');
+    $('odCities').hidden = true;
+  }
+
+  function showStart() {
+    $('odChips').innerHTML = POPULAR.map(c => `<button type="button" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+    $('odLHead').textContent = '';
+    $('odList').innerHTML = '<div class="od-empty">Введите город или нажмите «Рядом» — покажем ближайшие пункты выдачи Ozon. Доставка в любой пункт бесплатная.</div>';
+  }
+  $('odChips').addEventListener('click', async e => {
+    const b = e.target.closest('[data-c]'); if (!b) return;
+    try {
+      const r = await (await fetch(`/api/cities?service=${S.service}&q=${encodeURIComponent(b.dataset.c)}`)).json();
+      const c = (r.cities || []).find(x => x.name === b.dataset.c) || (r.cities || [])[0];
+      if (c) setCity(c);
+    } catch (e2) { /* сеть */ }
+  });
+
+  // библиотека карты — лениво, при первом открытии
+  function loadLib() {
+    if (window.maplibregl) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'vendor/maplibre/maplibre-gl.css'; document.head.appendChild(l);
+      const s = document.createElement('script'); s.src = 'vendor/maplibre/maplibre-gl.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    });
+  }
+
+  function ensureMap() {
+    if (M.ready) return M.ready;
+    const box = $('odMapEl');
+    box.innerHTML = '<div class="od-mload">Загружаем карту…</div>';
+    M.ready = loadLib().then(() => new Promise((res, rej) => {
+      box.innerHTML = '';
+      const map = new maplibregl.Map({ container: box, style: MAP_STYLE, center: [64, 59], zoom: 2.7, minZoom: 2, maxZoom: 18,
+        dragRotate: false, pitchWithRotate: false, attributionControl: { compact: true } });
+      map.touchZoomRotate.disableRotation();
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      const t = setTimeout(() => rej(new Error('timeout')), 15000);
+      map.on('load', () => {
+        clearTimeout(t);
+        // подписи только по-русски (в стиле по умолчанию — «Kazan / Казань»)
+        for (const l of map.getStyle().layers) {
+          const tf = l.type === 'symbol' && l.layout && l.layout['text-field'];
+          if (tf && JSON.stringify(tf).includes('name')) map.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:ru'], ['get', 'name']]);
+        }
+        map.addSource('pvz', { type: 'geojson', data: geo([]), cluster: true, clusterRadius: 46, clusterMaxZoom: 15 });
+        map.addLayer({ id: 'cl', type: 'circle', source: 'pvz', filter: ['has', 'point_count'], paint: {
+          'circle-color': '#c2185b', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3,
+          'circle-radius': ['step', ['get', 'point_count'], 15, 10, 18, 50, 22, 200, 27] } });
+        map.addLayer({ id: 'cl-n', type: 'symbol', source: 'pvz', filter: ['has', 'point_count'], layout: {
+          'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-allow-overlap': true },
+          paint: { 'text-color': '#fff' } });
+        map.addLayer({ id: 'pt', type: 'circle', source: 'pvz', filter: ['!', ['has', 'point_count']], paint: {
+          'circle-color': '#c2185b', 'circle-radius': 7, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5 } });
+        map.addLayer({ id: 'pt-sel', type: 'circle', source: 'pvz', filter: ['==', ['get', 'i'], -1], paint: {
+          'circle-color': '#f5a93b', 'circle-radius': 11, 'circle-stroke-color': '#fff', 'circle-stroke-width': 3.5 } });
+        map.on('click', 'cl', async e => {
+          const f = e.features[0];
+          try {
+            const z = await map.getSource('pvz').getClusterExpansionZoom(f.properties.cluster_id);
+            map.easeTo({ center: f.geometry.coordinates, zoom: Math.min(z + 0.3, 17) });
+          } catch (e2) { map.easeTo({ center: f.geometry.coordinates, zoom: map.getZoom() + 2 }); }
+        });
+        map.on('click', 'pt', e => select(e.features[0].properties.i, false));
+        for (const id of ['cl', 'pt']) {
+          map.on('mouseenter', id, () => { map.getCanvas().style.cursor = 'pointer'; });
+          map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; });
+        }
+        map.on('moveend', renderList);
+        M.map = map; M.ok = true; res(map);
+        if (M.pts.length) showPts(true);
+      });
+    })).catch(() => {
+      // без карты тоже можно: остаётся список пунктов
+      M.ok = false; box.innerHTML = '<div class="od-mload">Карта не загрузилась — выберите пункт из списка</div>';
+      renderList();
+    });
+    return M.ready;
+  }
+
+  const geo = pts => ({ type: 'FeatureCollection', features: pts.map((p, i) => p.lat == null ? null : (
+    { type: 'Feature', properties: { i }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } })).filter(Boolean) });
+
+  async function setCity(c, center) {
+    M.city = c.code; M.cityObj = c; M.pts = []; M.sel = -1; $('odCard').hidden = true;
+    $('odCity').value = c.name; $('odCities').hidden = true; $('odChips').innerHTML = '';
+    $('odLHead').textContent = ''; $('odList').innerHTML = '<div class="od-empty">Загружаем пункты выдачи…</div>';
+    try {
+      const r = await (await fetch(`/api/pvz?service=${S.service}&city=${encodeURIComponent(c.code)}`)).json();
+      if (M.city !== c.code) return;
+      M.pts = r.points || [];
+      if (!M.pts.length) { $('odList').innerHTML = `<div class="od-empty">${esc(r.error || 'В этом городе пока нет пунктов Ozon. Попробуйте соседний город.')}</div>`; }
+    } catch (e) { $('odList').innerHTML = '<div class="od-empty">Не удалось загрузить пункты, попробуйте ещё раз</div>'; return; }
+    if (M.ok) showPts(!center, center); else renderList();
+  }
+
+  function showPts(fit, center) {
+    const map = M.map;
+    map.getSource('pvz').setData(geo(M.pts));
+    map.setFilter('pt-sel', ['==', ['get', 'i'], M.sel]);
+    if (center) { map.jumpTo({ center, zoom: 14 }); }
+    else if (fit) {
+      const ll = M.pts.filter(p => p.lat != null);
+      if (!ll.length) return renderList();
+      // границы по 2–98 перцентилю, чтобы один дальний пункт не уменьшал карту
+      const la = ll.map(p => p.lat).sort((a, b) => a - b), lo = ll.map(p => p.lon).sort((a, b) => a - b);
+      const k = Math.floor(ll.length * 0.02), m = ll.length - 1 - k;
+      map.fitBounds([[lo[k], la[k]], [lo[m], la[m]]], { padding: 40, maxZoom: 14, duration: 0 });
+    }
+    renderList();
+  }
+
+  function dist(a, b) {  // км
+    const r = Math.PI / 180, x = (b.lon - a.lon) * Math.cos((a.lat + b.lat) / 2 * r), y = b.lat - a.lat;
+    return Math.sqrt(x * x + y * y) * 111.2;
+  }
+  const km = d => d < 1 ? Math.round(d * 1000 / 10) * 10 + ' м' : d.toFixed(d < 10 ? 1 : 0).replace('.', ',') + ' км';
+
+  function renderList() {
+    if (!M.pts.length) return;
+    let vis = M.pts.map((p, i) => i), ref = null, near = false;
+    if (M.ok) {
+      const b = M.map.getBounds();
+      vis = vis.filter(i => M.pts[i].lat != null && b.contains([M.pts[i].lon, M.pts[i].lat]));
+      const c = M.map.getCenter();
+      near = !!(M.me && b.contains([M.me.lon, M.me.lat]));
+      ref = near ? M.me : { lat: c.lat, lon: c.lng };
+      vis.sort((x, y) => dist(ref, M.pts[x]) - dist(ref, M.pts[y]));
+    }
+    const n = vis.length;
+    $('odLHead').textContent = !M.ok ? `${M.pts.length} пунктов в городе` :
+      n ? `${n.toLocaleString('ru-RU')} ${plural(n, 'пункт', 'пункта', 'пунктов')} на карте${near ? ' · ближайшие к вам' : ''}` : '';
+    if (!n) { $('odList').innerHTML = '<div class="od-empty">Здесь нет пунктов — отдалите или передвиньте карту</div>'; return; }
+    $('odList').innerHTML = vis.slice(0, 80).map(i => {
+      const p = M.pts[i];
+      const d = near && p.lat != null ? `<em>${km(dist(M.me, p))}</em>` : '';
+      return `<button type="button" class="od-it${i === M.sel ? ' is-sel' : ''}" data-i="${i}"><b>${esc(p.address)}</b>` +
+        `<small>${d}${p.work_time ? `<span>${esc(p.work_time)}</span>` : ''}${p.note ? `<span>${esc(p.note)}</span>` : ''}</small></button>`;
+    }).join('') + (n > 80 ? '<div class="od-empty">Приблизьте карту, чтобы увидеть остальные</div>' : '');
+  }
+  const plural = (n, a, b, c) => { const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c; };
+
+  $('odList').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) select(+b.dataset.i, true); });
+
+  async function select(i, fly) {
+    const p = M.pts[i]; if (!p) return;
+    M.sel = i; M.selShip = null;
+    if (M.ok) {
+      M.map.setFilter('pt-sel', ['==', ['get', 'i'], i]);
+      if (fly && p.lat != null) M.map.easeTo({ center: [p.lon, p.lat], zoom: Math.max(M.map.getZoom(), 15), duration: 500 });
+    }
+    document.querySelectorAll('.od-it.is-sel').forEach(x => x.classList.remove('is-sel'));
+    const li = document.querySelector(`.od-it[data-i="${i}"]`); if (li) li.classList.add('is-sel');
+    const card = $('odCard');
+    const meta = [p.work_time && esc(p.work_time), p.note && esc(p.note)].filter(Boolean).map(x => `<span>${x}</span>`).join('');
+    card.innerHTML = `<button type="button" class="od-cx" aria-label="Закрыть">×</button><h4>${esc(p.address)}</h4>` +
+      `<p>Пункт выдачи Ozon · ${esc(M.cityObj.name)}</p><div class="od-cmeta">${meta}<span id="odCShip">считаем доставку…</span></div>` +
+      `<button type="button" class="od-take" id="odTake" disabled>Заберу отсюда</button>`;
+    card.hidden = false;
+    if (!M.ok) card.scrollIntoView({ block: 'nearest' });
+    const q = ++M.q;
+    try {
+      const r = await fetchQuote(p, M.cityObj);
+      if (q !== M.q) return;
+      M.selShip = r;
+      $('odCShip').innerHTML = (r.cost ? 'Доставка ' + rub(r.cost) : '<span class="ok">Доставка бесплатно</span>') + (r.days ? ` · ${esc(r.days)}` : '');
+      $('odTake').disabled = false;
+    } catch (e) {
+      if (q !== M.q) return;
+      $('odCShip').textContent = 'Сюда доставить не получится: ' + e.message;
+    }
+  }
+  $('odCard').addEventListener('click', e => {
+    if (e.target.closest('.od-cx')) {
+      $('odCard').hidden = true; M.sel = -1; if (M.ok) M.map.setFilter('pt-sel', ['==', ['get', 'i'], -1]);
+      document.querySelectorAll('.od-it.is-sel').forEach(x => x.classList.remove('is-sel'));
+    } else if (e.target.closest('#odTake') && M.selShip) {
+      S.city = M.cityObj; S.pvz = M.pts[M.sel]; S.ship = M.selShip;
+      closeMap(); renderPick(); recalc();
+      $('odPick').scrollIntoView({ block: 'nearest' });
+    }
+  });
+
+  // ── «Рядом со мной» ──
+  $('odGeo').addEventListener('click', () => {
+    const b = $('odGeo');
+    if (!navigator.geolocation) { $('odLHead').textContent = 'Браузер не умеет определять местоположение — введите город'; return; }
+    b.classList.add('is-busy');
+    navigator.geolocation.getCurrentPosition(async pos => {
+      M.me = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      try {
+        await ensureMap();
+        if (M.ok) {
+          if (!M.meMarker) { const el = document.createElement('div'); el.className = 'od-me'; M.meMarker = new maplibregl.Marker({ element: el }); }
+          M.meMarker.setLngLat([M.me.lon, M.me.lat]).addTo(M.map);
+        }
+        const r = await (await fetch(`/api/pvz/near?service=${S.service}&lat=${M.me.lat}&lon=${M.me.lon}`)).json();
+        if (!r.city) { $('odLHead').textContent = 'Рядом с вами пунктов не нашли — введите город'; return; }
+        if (r.city.code !== M.city) await setCity(r.city, [M.me.lon, M.me.lat]);
+        else if (M.ok) M.map.easeTo({ center: [M.me.lon, M.me.lat], zoom: 14 });
+        else renderList();
+      } catch (e) { $('odLHead').textContent = 'Не получилось — введите город'; }
+      finally { b.classList.remove('is-busy'); }
+    }, () => {
+      b.classList.remove('is-busy');
+      $('odLHead').textContent = 'Нет доступа к геопозиции — введите город';
+    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+  });
+
+  // ── поиск города ──
   let cityT = null, cityItems = [];
   $('odCity').addEventListener('input', () => {
-    S.city = S.pvz = S.ship = null; resetPvz('Сначала выберите город'); recalc();
     clearTimeout(cityT);
     const q = $('odCity').value.trim();
     if (q.length < 2) { $('odCities').hidden = true; return; }
@@ -72,63 +343,32 @@
           `<div data-i="${i}">${esc(c.name)} <span>${esc(c.region || '')}</span></div>`).join('') : '<div class="od-none">Не нашли такой город</div>';
         $('odCities').hidden = false;
       } catch (e) { /* допечатает */ }
-    }, 250);
+    }, 220);
   });
+  $('odCity').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); if (cityItems[0] && !$('odCities').hidden) setCity(cityItems[0]); }
+  });
+  $('odCity').addEventListener('focus', () => { if (cityItems.length && $('odCity').value.trim().length >= 2) $('odCities').hidden = false; });
   $('odCities').addEventListener('click', e => {
-    const el = e.target.closest('[data-i]'); if (!el) return;
-    S.city = cityItems[+el.dataset.i]; $('odCity').value = S.city.name; $('odCities').hidden = true; loadPvz();
+    const el = e.target.closest('[data-i]'); if (el) { setCity(cityItems[+el.dataset.i]); $('odCity').blur(); }
   });
+  document.addEventListener('click', e => { if (!e.target.closest('.od-city')) $('odCities').hidden = true; });
 
-  async function loadPvz(auto) {
-    resetPvz('Загружаем пункты выдачи…');
-    try {
-      const r = await (await fetch(`/api/pvz?service=${S.service}&city=${encodeURIComponent(S.city.code)}`)).json();
-      S.pvzList = r.points || [];
-      if (!S.pvzList.length) { resetPvz(r.error || 'В этом городе нет пунктов выдачи'); return; }
-      const sel = $('odPvz');
-      sel.innerHTML = '<option value="">Выберите пункт выдачи</option>' + S.pvzList.map((p, k) =>
-        `<option value="${k}">${esc(p.address)}${p.type === 'POSTAMAT' ? ' (постамат)' : ''}</option>`).join('');
-      sel.disabled = false;
-      if (auto) { sel.value = '0'; pickPvz(); }
-    } catch (e) { resetPvz('Не удалось загрузить пункты, попробуйте ещё раз'); }
-  }
-  function resetPvz(t) { const s = $('odPvz'); s.innerHTML = `<option value="">${esc(t)}</option>`; s.disabled = true; $('odPvzInfo').textContent = ''; }
-  function pickPvz() {
-    const p = S.pvzList[+$('odPvz').value];
-    S.pvz = $('odPvz').value === '' ? null : p;
-    $('odPvzInfo').textContent = p ? [p.work_time, p.note].filter(Boolean).join(' · ') : '';
-    S.ship = null; quote();
-  }
-  $('odPvz').addEventListener('change', pickPvz);
-
-  async function quote() {
-    recalc();
-    if (!S.city || !S.pvz) return;
-    $('odShipSum').textContent = '…'; $('odErr').textContent = '';
-    try {
-      const r = await (await fetch(`/api/quote?service=${S.service}&city=${encodeURIComponent(S.city.code)}` +
-        `&pvz=${encodeURIComponent(S.pvz.code)}&qty=${+$('odQty').value || 1}`)).json();
-      if (r.error) throw new Error(r.error);
-      S.ship = r;
-    } catch (e) { S.ship = null; $('odErr').textContent = 'Не удалось рассчитать доставку: ' + e.message; }
-    recalc();
-  }
-
-  // ── отправка ──
+  // ═════════════ отправка ═════════════
   $('odForm').addEventListener('submit', async e => {
     e.preventDefault();
     const err = $('odErr'); err.textContent = '';
     const phone = $('odPhone').value.replace(/[^\d+]/g, '');
     const bad = [
-      [$('odName').value.trim().length >= 3, 'Укажите имя и фамилию получателя'],
-      [/^(\+7|8|7)\d{10}$/.test(phone), 'Проверьте телефон: нужен российский номер'],
-      [/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('odEmail').value.trim()), 'Проверьте e-mail — на него придёт чек'],
-      [S.city && S.pvz, 'Выберите город и пункт выдачи'],
+      [S.city && S.pvz, 'Выберите пункт выдачи', 'odPick'],
       [S.ship, 'Дождитесь расчёта доставки'],
+      [$('odName').value.trim().length >= 3, 'Укажите имя и фамилию получателя', 'odName'],
+      [/^(\+7|8|7)\d{10}$/.test(phone), 'Проверьте телефон: нужен российский номер', 'odPhone'],
+      [/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('odEmail').value.trim()), 'Проверьте e-mail — на него придёт чек', 'odEmail'],
       [$('odAgree').checked, 'Подтвердите согласие с офертой и политикой'],
       [$('odAdult').checked, 'Подтвердите, что вам есть 18 лет'],
     ].find(c => !c[0]);
-    if (bad) { err.textContent = bad[1]; return; }
+    if (bad) { err.textContent = bad[1]; if (bad[2]) $(bad[2]).focus(); return; }
     const btn = $('odPay'); btn.disabled = true; btn.querySelector('.btn-label').textContent = 'Создаём заказ…';
     try {
       const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' },

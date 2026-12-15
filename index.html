@@ -10,7 +10,7 @@
 
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css?v=1797344149">
-<link rel="stylesheet" href="css/order.css?v=1">
+<link rel="stylesheet" href="css/order.css?v=3">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -318,32 +318,63 @@
 
 <dialog class="od" id="orderDlg" aria-labelledby="odTitle">
   <form class="od-in" id="odForm" novalidate>
-    <button type="button" class="od-x" id="odClose" aria-label="Закрыть">×</button>
-    <h2 id="odTitle">Оформление заказа</h2>
-    <p class="od-sub">Набор «Ночная сказка» · Juicy Fruit</p>
-    <div class="od-row"><span>Количество наборов</span>
-      <div class="od-qty"><button type="button" id="odMinus" aria-label="Меньше">−</button><input id="odQty" value="1" readonly aria-label="Количество"><button type="button" id="odPlus" aria-label="Больше">+</button></div></div>
-    <label class="od-l" for="odName">Имя и фамилия получателя</label><input type="text" id="odName" autocomplete="name" maxlength="80">
-    <label class="od-l" for="odPhone">Телефон</label><input type="tel" id="odPhone" autocomplete="tel" placeholder="+7 900 000-00-00" maxlength="20">
-    <label class="od-l" for="odEmail">E-mail — пришлём чек</label><input type="email" id="odEmail" autocomplete="email" maxlength="80">
-    <input class="od-web" id="odWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <label class="od-l">Доставка</label>
-    <div class="od-ship" id="odShip"></div>
-    <div id="odWhere">
-      <div class="od-city"><label class="od-l" for="odCity">Город</label><input type="text" id="odCity" autocomplete="off" placeholder="Начните вводить город" maxlength="60"><div class="od-drop" id="odCities" hidden></div></div>
-      <label class="od-l" for="odPvz">Пункт выдачи</label><select id="odPvz" disabled><option value="">Сначала выберите город</option></select>
-      <div class="od-info" id="odPvzInfo"></div>
+    <div class="od-head">
+      <div><h2 id="odTitle">Оформление заказа</h2><p class="od-sub">Набор «Ночная сказка» · Juicy Fruit</p></div>
+      <button type="button" class="od-x" id="odClose" aria-label="Закрыть">×</button>
     </div>
-    <div class="od-sum"><div><span>Товары</span><b id="odGoods">—</b></div><div><span>Доставка</span><span id="odShipSum">—</span></div><div class="od-tot"><span>Итого</span><span id="odTotal">—</span></div></div>
+    <section class="od-sec">
+      <h3 class="od-h"><i>1</i>Куда доставить</h3>
+      <div class="od-ship" id="odShip"></div>
+      <button type="button" class="od-pick" id="odPick">
+        <span class="od-pin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+        <span class="od-pick-t" id="odPickT"><b>Выбрать пункт выдачи Ozon</b><small>Более 90&nbsp;000 пунктов по России · на карте или списком</small></span>
+        <span class="od-pick-a" aria-hidden="true">›</span>
+      </button>
+      <p class="od-free" id="odFree" hidden>Доставка бесплатно — уже включена в цену</p>
+    </section>
+    <section class="od-sec">
+      <h3 class="od-h"><i>2</i>Получатель</h3>
+      <div class="od-grid">
+        <div class="od-f od-wide"><label class="od-l" for="odName">Имя и фамилия</label><input type="text" id="odName" autocomplete="name" maxlength="80" placeholder="Как в паспорте — для выдачи"></div>
+        <div class="od-f"><label class="od-l" for="odPhone">Телефон</label><input type="tel" id="odPhone" autocomplete="tel" placeholder="+7 900 000-00-00" maxlength="20"></div>
+        <div class="od-f"><label class="od-l" for="odEmail">E-mail для чека</label><input type="email" id="odEmail" autocomplete="email" maxlength="80" placeholder="you@mail.ru"></div>
+      </div>
+      <p class="od-hint">На этот телефон придёт код получения от Ozon</p>
+      <input class="od-web" id="odWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </section>
+    <section class="od-sec od-sum">
+      <div class="od-row"><span>Наборы</span>
+        <div class="od-qty"><button type="button" id="odMinus" aria-label="Меньше">−</button><input id="odQty" value="1" readonly aria-label="Количество"><button type="button" id="odPlus" aria-label="Больше">+</button></div></div>
+      <div class="od-line"><span>Товары</span><b id="odGoods">—</b></div>
+      <div class="od-line"><span>Доставка</span><span id="odShipSum">—</span></div>
+      <div class="od-line od-tot"><span>Итого</span><span id="odTotal">—</span></div>
+    </section>
     <label class="od-check"><input type="checkbox" id="odAgree"><span>Принимаю <a href="/oferta.html" target="_blank">оферту</a> и даю согласие на обработку персональных данных по <a href="/privacy.html" target="_blank">политике</a></span></label>
     <label class="od-check"><input type="checkbox" id="odAdult"><span>Мне есть 18 лет</span></label>
     <div class="od-err" id="odErr" role="alert"></div>
     <button class="btn btn--lg od-go" id="odPay" type="submit"><span class="btn-label">Перейти к оплате</span><span class="btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
     <p class="od-note">Оплата картой или через СБП на защищённой странице ЮKassa · посылка без надписей</p>
   </form>
+  <div class="od-mapv" id="odMapV" hidden>
+    <div class="od-mbar">
+      <button type="button" class="od-back" id="odBack" aria-label="Назад к заказу">‹</button>
+      <div class="od-city"><input type="text" id="odCity" autocomplete="off" placeholder="Город" maxlength="60" aria-label="Город"><div class="od-drop" id="odCities" hidden></div></div>
+      <button type="button" class="od-geo" id="odGeo" title="Пункты рядом со мной"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg><span>Рядом</span></button>
+    </div>
+    <div class="od-mbody">
+      <aside class="od-side" id="odSide">
+        <div class="od-chips" id="odChips"></div>
+        <div class="od-lhead" id="odLHead"></div>
+        <div class="od-list" id="odList"></div>
+      </aside>
+      <div class="od-mapbox"><div id="odMapEl"></div>
+        <div class="od-card" id="odCard" hidden></div>
+      </div>
+    </div>
+  </div>
 </dialog>
 <script src="js/main.js?v=1797344150"></script>
-<script src="js/order.js?v=2"></script>
+<script src="js/order.js?v=3"></script>
 <!-- 18+: подтверждение возраста (запоминается в браузере, общий ключ для stlubes.ru) -->
 <style>
 #age18{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(10,4,8,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
