@@ -60,6 +60,18 @@
     if (q === +$('odQty').value) return;
     $('odQty').value = q; S.ship = null; quote();
   }
+  // телефон: сразу «+7», дальше — «+7 999 123-45-67»; 8 или 7 в начале (вставка из контактов) убираем
+  function fmtPhone(v) {
+    v = v.trim();
+    let d = (v.startsWith('+7') ? v.slice(2) : v).replace(/\D/g, '');
+    if (d.length >= 11 && /^[78]/.test(d) || !v.startsWith('+7') && /^8/.test(d)) d = d.slice(1);
+    d = d.slice(0, 10);
+    return '+7 ' + d.slice(0, 3) + (d.length > 3 ? ' ' + d.slice(3, 6) : '') + (d.length > 6 ? '-' + d.slice(6, 8) : '') + (d.length > 8 ? '-' + d.slice(8, 10) : '');
+  }
+  const ph = $('odPhone');
+  ph.addEventListener('focus', () => { if (!ph.value) ph.value = '+7 '; });
+  ph.addEventListener('blur', () => { if (ph.value.replace(/\D/g, '').length <= 1) ph.value = ''; });
+  ph.addEventListener('input', () => { ph.value = fmtPhone(ph.value); });
   $('odMinus').addEventListener('click', () => qty(-1));
   $('odPlus').addEventListener('click', () => qty(1));
 

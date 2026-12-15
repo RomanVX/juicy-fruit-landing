@@ -10,7 +10,7 @@
 
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css?v=1797344149">
-<link rel="stylesheet" href="css/order.css?v=4">
+<link rel="stylesheet" href="css/order.css?v=5">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -335,11 +335,11 @@
     <section class="od-sec">
       <h3 class="od-h"><i>2</i>Получатель</h3>
       <div class="od-grid">
-        <div class="od-f od-wide"><label class="od-l" for="odName">Имя и фамилия</label><input type="text" id="odName" autocomplete="name" maxlength="80" placeholder="Как в паспорте — для выдачи"></div>
-        <div class="od-f"><label class="od-l" for="odPhone">Телефон</label><input type="tel" id="odPhone" autocomplete="tel" placeholder="+7 900 000-00-00" maxlength="20"></div>
-        <div class="od-f"><label class="od-l" for="odEmail">E-mail для чека</label><input type="email" id="odEmail" autocomplete="email" maxlength="80" placeholder="you@mail.ru"></div>
+        <div class="od-f od-wide"><label class="od-l" for="odName">Имя и фамилия<span class="od-req" aria-hidden="true">*</span></label><input type="text" id="odName" required autocomplete="name" maxlength="80" placeholder="Как в паспорте — для выдачи"></div>
+        <div class="od-f"><label class="od-l" for="odPhone">Телефон<span class="od-req" aria-hidden="true">*</span></label><input type="tel" id="odPhone" autocomplete="tel" inputmode="tel" required placeholder="+7 900 000-00-00" maxlength="20"></div>
+        <div class="od-f"><label class="od-l" for="odEmail">E-mail для чека<span class="od-req" aria-hidden="true">*</span></label><input type="email" id="odEmail" required autocomplete="email" maxlength="80" placeholder="you@mail.ru"></div>
       </div>
-      <p class="od-hint">На этот телефон придёт код получения от Ozon</p>
+      <p class="od-hint">На телефон придёт код получения от Ozon, на e-mail — чек об оплате. <span class="od-req">*</span>&nbsp;— обязательные поля</p>
       <input class="od-web" id="odWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
     </section>
     <section class="od-sec od-sum">
@@ -375,7 +375,7 @@
   </div>
 </dialog>
 <script src="js/main.js?v=1797344150"></script>
-<script src="js/order.js?v=4"></script>
+<script src="js/order.js?v=5"></script>
 <!-- 18+: подтверждение возраста (запоминается в браузере, общий ключ для stlubes.ru) -->
 <style>
 #age18{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(10,4,8,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
