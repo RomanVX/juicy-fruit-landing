@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex, nofollow">  <!-- черновик: не индексировать -->
 
 <link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=1797343476">
+<link rel="stylesheet" href="css/style.css?v=1797344149">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -103,6 +103,8 @@
       <div class="hint hint--scroll" aria-hidden="true">
         <span class="hint-pill"><span class="mouse"><i></i></span><span class="chev"></span>листай вниз</span>
       </div>
+      <!-- «Купить» прямо под облаком: появляется, когда предметы вышли; ведёт к карточке товара -->
+      <div class="hero-buy"><a class="btn btn--lg" href="#offer"><span class="btn-label">Купить</span><span class="btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a></div>
       <div class="hint hint--hover" aria-hidden="true">
         <span class="hint-pill"><span class="hint-dot"></span><span class="hint-desk">наведи на предмет</span><span class="hint-touch">нажми на предмет</span></span>
       </div>
@@ -110,9 +112,10 @@
 
   </div>
   <!-- телефон: подсказки внизу экрана -->
-  <div class="hint-m" aria-hidden="true">
-    <div class="hm hm-scroll"><span class="hint-pill"><span class="chev"></span>листай вниз</span></div>
-    <div class="hm hm-tap"><span class="hint-pill"><span class="hint-dot"></span>нажми на предмет</span></div>
+  <div class="hint-m">
+    <div class="hm-buy"><a class="btn btn--lg" href="#offer"><span class="btn-label">Купить</span><span class="btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a></div>
+    <div class="hm hm-scroll" aria-hidden="true"><span class="hint-pill"><span class="chev"></span>листай вниз</span></div>
+    <div class="hm hm-tap" aria-hidden="true"><span class="hint-pill"><span class="hint-dot"></span>нажми на предмет</span></div>
   </div>
   </div></div>
 </header>
@@ -120,8 +123,6 @@
 <!-- ============ 2. ЧТО В НАБОРЕ ============ -->
 <section class="sec set" id="set">
   <div class="wrap">
-    <!-- кнопка сразу после первого экрана: плавно ведёт к карточке товара -->
-    <div class="to-buy rv-in"><a class="btn btn--lg" href="#offer"><span class="btn-label">Купить</span><span class="btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></a></div>
     <div class="sec-title rv-in">
       <span class="eyebrow">Три предмета — одна сказка</span>
       <h2>Что в <em>наборе</em></h2>
@@ -314,7 +315,7 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=1797343476"></script>
+<script src="js/main.js?v=1797344149"></script>
 <!-- 18+: подтверждение возраста (запоминается в браузере, общий ключ для stlubes.ru) -->
 <style>
 #age18{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(10,4,8,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
