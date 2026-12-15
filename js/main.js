@@ -324,7 +324,12 @@ restartAuto();
   new IntersectionObserver((es, io) => {
     if (es.some(e => e.isIntersecting)) { shown = true; render(); io.disconnect(); }
   }, { threshold: 0.3 }).observe(bar);
-  fetch('stock.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
+  // живой остаток с сервера заказов; если он недоступен — запасной stock.json
+  fetch('/api/config', { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
+    .then(c => c && Number.isFinite(+c.free) && +c.stock_total > 0 ? { total: +c.stock_total, left: +c.free } : null)
+    .catch(() => null)
+    .then(d => d || fetch('stock.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null))
+    .then(d => {
     if (!d) return;
     if (Number.isFinite(+d.total) && +d.total > 0) total = +d.total;
     if (Number.isFinite(+d.left)) left = +d.left;
