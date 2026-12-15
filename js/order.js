@@ -16,7 +16,7 @@
   async function init() {
     try { CFG = await (await fetch('/api/config', { cache: 'no-store' })).json(); } catch (e) { return; }
     if (!CFG || !CFG.price || !(CFG.open || TEST)) return;
-    const services = TEST ? ['test'] : (CFG.services || []);
+    const services = TEST ? (CFG.services || []).concat('test') : (CFG.services || []);
     $('odShip').innerHTML = services.map((s, i) =>
       `<label class="od-opt"><input type="radio" name="odService" value="${s}"${i ? '' : ' checked'}> ${NAMES[s] || s}</label>`).join('');
     $('odShip').hidden = services.length < 2;
