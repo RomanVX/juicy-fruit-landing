@@ -1,0 +1,41 @@
+/* Окно оформления заказа */
+.od{width:min(560px,calc(100vw - 24px));max-height:calc(100svh - 24px);padding:0;border:1px solid var(--line);border-radius:var(--radius);
+  background:linear-gradient(160deg,var(--wine),var(--night));color:var(--text);font-family:var(--sans)}
+.od::backdrop{background:rgba(10,2,5,.72);backdrop-filter:blur(4px)}
+.od-in{padding:28px 26px 24px;position:relative}
+.od h2{margin:0 0 4px;font-size:24px;font-weight:600}
+.od-sub{margin:0 0 20px;color:var(--muted);font-size:14px}
+.od-x{position:absolute;top:14px;right:14px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(251,238,227,.08);
+  color:var(--text);font-size:22px;line-height:1;cursor:pointer}
+.od-x:hover{background:rgba(251,238,227,.16)}
+.od label.od-l{display:block;margin:14px 0 6px;font-size:13px;color:var(--muted)}
+.od input[type=text],.od input[type=tel],.od input[type=email],.od select{width:100%;box-sizing:border-box;height:48px;padding:0 14px;
+  border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.25);color:var(--text);font:inherit;font-size:16px}
+.od select{appearance:auto}
+.od select option{color:#222}
+.od input:focus,.od select:focus{outline:2px solid var(--amber);outline-offset:1px}
+.od-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.od-qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.od-qty button{width:44px;height:44px;border:0;background:rgba(251,238,227,.06);color:var(--text);font-size:20px;cursor:pointer}
+.od-qty input{width:44px;height:44px;border:0;background:transparent;color:var(--text);text-align:center;font:inherit;font-size:17px}
+.od-ship{display:flex;gap:10px;flex-wrap:wrap}
+.od-opt{display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;cursor:pointer;font-size:15px}
+.od-city{position:relative}
+.od-drop{position:absolute;left:0;right:0;top:100%;z-index:5;margin-top:4px;max-height:240px;overflow:auto;border-radius:14px;
+  background:#2b0b14;border:1px solid var(--line)}
+.od-drop div{padding:10px 14px;cursor:pointer}
+.od-drop div:hover{background:rgba(251,238,227,.08)}
+.od-drop span,.od-none,.od-info{color:var(--muted);font-size:13px}
+.od-info{margin-top:6px}
+.od-sum{margin:20px 0 6px;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.22);font-size:15px}
+.od-sum div{display:flex;justify-content:space-between;padding:3px 0}
+.od-sum .od-tot{font-size:18px;font-weight:600;border-top:1px solid var(--line);margin-top:6px;padding-top:9px}
+.od-check{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-size:13px;color:var(--muted);line-height:1.45;cursor:pointer}
+.od-check input{margin-top:2px;width:18px;height:18px;flex:none;accent-color:var(--magenta)}
+.od-check a{color:var(--text)}
+.od-err{min-height:20px;margin:12px 0 0;color:#ff9a8a;font-size:14px}
+.od-go{margin-top:12px;width:100%;justify-content:space-between}
+.od-go:disabled{opacity:.6;pointer-events:none}
+.od-web{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.od-note{margin:12px 0 0;color:var(--muted);font-size:12px;text-align:center}
+@media (max-width:560px){.od-in{padding:24px 16px 18px}.od h2{font-size:21px}}

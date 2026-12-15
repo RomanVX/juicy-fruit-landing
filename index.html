@@ -10,6 +10,7 @@
 
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css?v=1797344149">
+<link rel="stylesheet" href="css/order.css?v=1">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -28,7 +29,7 @@
       <img class="logo" src="images/logo-satisfucktion.svg" alt="SATISFUCKTION" width="64" height="64">
       <span class="brand-x">NochnajaSkazka</span>
     </a>
-    <a class="btn btn--sm" href="/delivery.html"><span class="btn-label">Купить</span><span class="btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+    <a class="btn btn--sm" href="/delivery.html" data-buy><span class="btn-label">Купить</span><span class="btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
   </div>
 </nav>
 
@@ -282,7 +283,7 @@
 
         <div class="offer-buy">
           <div class="price"><span class="price-label">Цена набора</span><span class="price-val">2&nbsp;499&nbsp;₽</span></div>
-          <a class="btn btn--lg" href="/delivery.html" id="buyBtn"><span class="btn-label">Купить</span><span class="btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+          <a class="btn btn--lg" href="/delivery.html" id="buyBtn" data-buy><span class="btn-label">Купить</span><span class="btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
         </div>
       </div>
     </article>
@@ -315,7 +316,34 @@
   </div>
 </footer>
 
+<dialog class="od" id="orderDlg" aria-labelledby="odTitle">
+  <form class="od-in" id="odForm" novalidate>
+    <button type="button" class="od-x" id="odClose" aria-label="Закрыть">×</button>
+    <h2 id="odTitle">Оформление заказа</h2>
+    <p class="od-sub">Набор «Ночная сказка» · Juicy Fruit</p>
+    <div class="od-row"><span>Количество наборов</span>
+      <div class="od-qty"><button type="button" id="odMinus" aria-label="Меньше">−</button><input id="odQty" value="1" readonly aria-label="Количество"><button type="button" id="odPlus" aria-label="Больше">+</button></div></div>
+    <label class="od-l" for="odName">Имя и фамилия получателя</label><input type="text" id="odName" autocomplete="name" maxlength="80">
+    <label class="od-l" for="odPhone">Телефон</label><input type="tel" id="odPhone" autocomplete="tel" placeholder="+7 900 000-00-00" maxlength="20">
+    <label class="od-l" for="odEmail">E-mail — пришлём чек</label><input type="email" id="odEmail" autocomplete="email" maxlength="80">
+    <input class="od-web" id="odWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="od-l">Доставка</label>
+    <div class="od-ship" id="odShip"></div>
+    <div id="odWhere">
+      <div class="od-city"><label class="od-l" for="odCity">Город</label><input type="text" id="odCity" autocomplete="off" placeholder="Начните вводить город" maxlength="60"><div class="od-drop" id="odCities" hidden></div></div>
+      <label class="od-l" for="odPvz">Пункт выдачи</label><select id="odPvz" disabled><option value="">Сначала выберите город</option></select>
+      <div class="od-info" id="odPvzInfo"></div>
+    </div>
+    <div class="od-sum"><div><span>Товары</span><b id="odGoods">—</b></div><div><span>Доставка</span><span id="odShipSum">—</span></div><div class="od-tot"><span>Итого</span><span id="odTotal">—</span></div></div>
+    <label class="od-check"><input type="checkbox" id="odAgree"><span>Принимаю <a href="/oferta.html" target="_blank">оферту</a> и даю согласие на обработку персональных данных по <a href="/privacy.html" target="_blank">политике</a></span></label>
+    <label class="od-check"><input type="checkbox" id="odAdult"><span>Мне есть 18 лет</span></label>
+    <div class="od-err" id="odErr" role="alert"></div>
+    <button class="btn btn--lg od-go" id="odPay" type="submit"><span class="btn-label">Перейти к оплате</span><span class="btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+    <p class="od-note">Оплата картой или через СБП на защищённой странице ЮKassa · посылка без надписей</p>
+  </form>
+</dialog>
 <script src="js/main.js?v=1797344149"></script>
+<script src="js/order.js?v=1"></script>
 <!-- 18+: подтверждение возраста (запоминается в браузере, общий ключ для stlubes.ru) -->
 <style>
 #age18{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(10,4,8,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
