@@ -423,7 +423,7 @@
       const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ qty: +$('odQty').value || 1, name: $('odName').value.trim(), phone,
           email: $('odEmail').value.trim(), service: S.service, city_code: S.city.code, city_name: S.city.name,
-          pvz_code: S.pvz.code, pvz_address: S.pvz.address, ship_quote: S.ship.token, website: $('odWeb').value, test: TEST || undefined }) });
+          pvz_code: S.pvz.code, pvz_address: S.pvz.address, ship_quote: S.ship.token, website: $('odNx7').value, test: TEST || undefined }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || d.error) throw new Error(d.error || d.detail || ('Ошибка ' + r.status));
       location.href = d.payment_url;
