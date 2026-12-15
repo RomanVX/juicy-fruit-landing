@@ -3,7 +3,7 @@
 // Пункт выдачи выбирается на отдельном экране с картой (MapLibre + OpenFreeMap, библиотека лежит в vendor/
 // и грузится только при открытии карты). Пункты Ozon — с нашего сервера (/api/pvz), с координатами.
 // Пока продажи не открыты (config.open = false), кнопки «Купить» ведут на /delivery.html.
-// Пробный заказ: /skazka/?shoptest=<код> — открывает окно и добавляет тестовый самовывоз.
+// Пробный заказ: /skazka/?shoptest=<код> — открывает окно, даже пока продажи закрыты.
 (function () {
   const $ = id => document.getElementById(id);
   const rub = n => n == null ? '—' : Math.round(n).toLocaleString('ru-RU') + ' ₽';
@@ -21,7 +21,7 @@
   async function init() {
     try { CFG = await (await fetch('/api/config', { cache: 'no-store' })).json(); } catch (e) { return; }
     if (!CFG || !CFG.price || !(CFG.open || TEST)) return;
-    const services = TEST ? (CFG.services || []).concat('test') : (CFG.services || []);
+    const services = CFG.services || [];
     $('odShip').innerHTML = services.map((s, i) =>
       `<label class="od-opt"><input type="radio" name="odService" value="${s}"${i ? '' : ' checked'}> ${NAMES[s] || s}</label>`).join('');
     $('odShip').hidden = services.length < 2;
@@ -103,7 +103,7 @@
   }
 
   // ═════════════ экран выбора пункта на карте ═════════════
-  const M = { map: null, ready: null, ok: false, pts: [], city: null, sel: -1, selShip: null, q: 0, me: null, meMarker: null };
+  const M = { map: null, ready: null, ok: false, pts: [], flt: [], words: null, city: null, sel: -1, selShip: null, q: 0, me: null, meMarker: null };
 
   $('odPick').addEventListener('click', openMap);
   $('odBack').addEventListener('click', closeMap);
@@ -153,7 +153,7 @@
     box.innerHTML = '<div class="od-mload">Загружаем карту…</div>';
     M.ready = loadLib().then(() => new Promise((res, rej) => {
       box.innerHTML = '';
-      const map = new maplibregl.Map({ container: box, style: MAP_STYLE, center: [64, 59], zoom: 2.7, minZoom: 2, maxZoom: 18,
+      const map = new maplibregl.Map({ container: box, style: MAP_STYLE, bounds: [[30, 43], [135, 69]], fitBoundsOptions: { padding: 10 }, minZoom: 1, maxZoom: 18,
         dragRotate: false, pitchWithRotate: false, attributionControl: { compact: true } });
       map.touchZoomRotate.disableRotation();
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
@@ -200,17 +200,37 @@
     return M.ready;
   }
 
-  const geo = pts => ({ type: 'FeatureCollection', features: pts.map((p, i) => p.lat == null ? null : (
-    { type: 'Feature', properties: { i }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } })).filter(Boolean) });
+  const geo = idx => ({ type: 'FeatureCollection', features: idx.filter(i => M.pts[i].lat != null).map(i => (
+    { type: 'Feature', properties: { i }, geometry: { type: 'Point', coordinates: [M.pts[i].lon, M.pts[i].lat] } })) });
+
+  // поиск по адресу внутри города: каждое слово запроса — начало какого-то слова адреса («твер 9» → «Тверская улица, 9»)
+  const norm = t => t.toLowerCase().replace(/ё/g, 'е').split(/[^0-9a-zа-я]+/).filter(Boolean);
+  const SKIP = new Set(['ул', 'улица', 'д', 'дом', 'пр', 'просп', 'проспект', 'пер', 'переулок', 'стр', 'строение', 'к', 'корп', 'корпус', 'ш', 'шоссе', 'б', 'р', 'бул', 'бульвар', 'пл', 'площадь']);
+  function shown() {
+    const all = M.pts.map((p, i) => i);
+    if (!M.flt.length) return all;
+    if (!M.words) M.words = M.pts.map(p => norm(p.address));
+    return all.filter(i => M.flt.every(t => M.words[i].some(w => w.startsWith(t))));
+  }
+  let fltT = null;
+  $('odStreet').addEventListener('input', () => {
+    clearTimeout(fltT);
+    fltT = setTimeout(() => {
+      M.flt = norm($('odStreet').value).filter(t => !SKIP.has(t));
+      if (M.ok) showPts(true); else renderList();
+    }, 150);
+  });
 
   async function setCity(c, center) {
-    M.city = c.code; M.cityObj = c; M.pts = []; M.sel = -1; $('odCard').hidden = true;
+    M.city = c.code; M.cityObj = c; M.pts = []; M.words = null; M.flt = []; M.sel = -1; $('odCard').hidden = true;
+    $('odStreet').value = ''; $('odFltBox').hidden = true;
     $('odCity').value = c.name; $('odCities').hidden = true; $('odChips').innerHTML = '';
     $('odLHead').textContent = ''; $('odList').innerHTML = '<div class="od-empty">Загружаем пункты выдачи…</div>';
     try {
       const r = await (await fetch(`/api/pvz?service=${S.service}&city=${encodeURIComponent(c.code)}`)).json();
       if (M.city !== c.code) return;
       M.pts = r.points || [];
+      $('odFltBox').hidden = !M.pts.length;
       if (!M.pts.length) { $('odList').innerHTML = `<div class="od-empty">${esc(r.error || 'В этом городе пока нет пунктов Ozon. Попробуйте соседний город.')}</div>`; }
     } catch (e) { $('odList').innerHTML = '<div class="od-empty">Не удалось загрузить пункты, попробуйте ещё раз</div>'; return; }
     if (M.ok) showPts(!center, center); else renderList();
@@ -218,16 +238,18 @@
 
   function showPts(fit, center) {
     const map = M.map;
-    map.getSource('pvz').setData(geo(M.pts));
+    const idx = shown();
+    map.getSource('pvz').setData(geo(idx));
     map.setFilter('pt-sel', ['==', ['get', 'i'], M.sel]);
     if (center) { map.jumpTo({ center, zoom: 14 }); }
     else if (fit) {
-      const ll = M.pts.filter(p => p.lat != null);
+      const ll = idx.map(i => M.pts[i]).filter(p => p.lat != null);
       if (!ll.length) return renderList();
+      if (ll.length < 3) { map.easeTo({ center: [ll[0].lon, ll[0].lat], zoom: 16.5, duration: 400 }); return renderList(); }
       // границы по 2–98 перцентилю, чтобы один дальний пункт не уменьшал карту
       const la = ll.map(p => p.lat).sort((a, b) => a - b), lo = ll.map(p => p.lon).sort((a, b) => a - b);
       const k = Math.floor(ll.length * 0.02), m = ll.length - 1 - k;
-      map.fitBounds([[lo[k], la[k]], [lo[m], la[m]]], { padding: 40, maxZoom: 14, duration: 0 });
+      map.fitBounds([[lo[k], la[k]], [lo[m], la[m]]], { padding: 50, maxZoom: M.flt.length ? 16 : 14, duration: M.flt.length ? 400 : 0 });
     }
     renderList();
   }
@@ -240,25 +262,31 @@
 
   function renderList() {
     if (!M.pts.length) return;
-    let vis = M.pts.map((p, i) => i), ref = null, near = false;
+    let vis = shown(), ref = null, near = false;
+    const flt = M.flt.length > 0;
     if (M.ok) {
       const b = M.map.getBounds();
-      vis = vis.filter(i => M.pts[i].lat != null && b.contains([M.pts[i].lon, M.pts[i].lat]));
+      if (!flt) vis = vis.filter(i => M.pts[i].lat != null && b.contains([M.pts[i].lon, M.pts[i].lat]));
       const c = M.map.getCenter();
       near = !!(M.me && b.contains([M.me.lon, M.me.lat]));
       ref = near ? M.me : { lat: c.lat, lon: c.lng };
       vis.sort((x, y) => dist(ref, M.pts[x]) - dist(ref, M.pts[y]));
     }
     const n = vis.length;
-    $('odLHead').textContent = !M.ok ? `${M.pts.length} пунктов в городе` :
-      n ? `${n.toLocaleString('ru-RU')} ${plural(n, 'пункт', 'пункта', 'пунктов')} на карте${near ? ' · ближайшие к вам' : ''}` : '';
-    if (!n) { $('odList').innerHTML = '<div class="od-empty">Здесь нет пунктов — отдалите или передвиньте карту</div>'; return; }
+    const word = `${n.toLocaleString('ru-RU')} ${plural(n, 'пункт', 'пункта', 'пунктов')}`;
+    $('odLHead').textContent = flt ? (n ? `Нашли ${word}` : '') : !M.ok ? `${word} в городе` :
+      n ? `${word} на карте${near ? ' · ближайшие к вам' : ''}` : '';
+    if (!n) {
+      $('odList').innerHTML = flt ? '<div class="od-empty">По такому адресу пунктов нет. Проверьте название улицы или найдите пункт на карте.</div>'
+        : '<div class="od-empty">Здесь нет пунктов — отдалите или передвиньте карту</div>';
+      return;
+    }
     $('odList').innerHTML = vis.slice(0, 80).map(i => {
       const p = M.pts[i];
       const d = near && p.lat != null ? `<em>${km(dist(M.me, p))}</em>` : '';
       return `<button type="button" class="od-it${i === M.sel ? ' is-sel' : ''}" data-i="${i}"><b>${esc(p.address)}</b>` +
         `<small>${d}${p.work_time ? `<span>${esc(p.work_time)}</span>` : ''}${p.note ? `<span>${esc(p.note)}</span>` : ''}</small></button>`;
-    }).join('') + (n > 80 ? '<div class="od-empty">Приблизьте карту, чтобы увидеть остальные</div>' : '');
+    }).join('') + (n > 80 ? `<div class="od-empty">${flt ? 'Уточните адрес — например, добавьте номер дома' : 'Приблизьте карту, чтобы увидеть остальные'}</div>` : '');
   }
   const plural = (n, a, b, c) => { const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c; };
 
@@ -304,6 +332,13 @@
   });
 
   // ── «Рядом со мной» ──
+  function geoMsg(t) {
+    $('odLHead').textContent = '';
+    const old = $('odGeoMsg'); if (old) old.remove();
+    if (!M.pts.length) $('odList').innerHTML = '';
+    $('odList').insertAdjacentHTML('afterbegin', `<div class="od-empty od-warn" id="odGeoMsg">${esc(t)}</div>`);
+    (M.pts.length ? $('odStreet') : $('odCity')).focus();
+  }
   $('odGeo').addEventListener('click', () => {
     const b = $('odGeo');
     if (!navigator.geolocation) { $('odLHead').textContent = 'Браузер не умеет определять местоположение — введите город'; return; }
@@ -323,9 +358,11 @@
         else renderList();
       } catch (e) { $('odLHead').textContent = 'Не получилось — введите город'; }
       finally { b.classList.remove('is-busy'); }
-    }, () => {
+    }, err => {
       b.classList.remove('is-busy');
-      $('odLHead').textContent = 'Нет доступа к геопозиции — введите город';
+      geoMsg(err && err.code === 1
+        ? 'Определение местоположения выключено в браузере или в настройках устройства. Введите город и улицу — пункты найдутся сразу.'
+        : 'Не удалось определить местоположение. Введите город и улицу — пункты найдутся сразу.');
     }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
   });
 

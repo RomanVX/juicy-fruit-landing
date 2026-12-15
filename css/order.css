@@ -86,6 +86,12 @@
 .od-drop span,.od-none{color:var(--muted);font-size:13px}
 .od-mbody{flex:1;min-height:0;display:grid;grid-template-columns:340px 1fr}
 .od-side{min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.od-flt{padding:12px 14px 0}
+.od-flt[hidden]{display:none}
+.od .od-flt input{width:100%;height:44px;padding:0 14px 0 40px;border:1px solid var(--line);border-radius:14px;color:var(--text);font:inherit;font-size:15.5px;
+  background:rgba(0,0,0,.25) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbeee3' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") 12px 50%/18px no-repeat}
+.od .od-flt input:focus{outline:2px solid var(--amber);outline-offset:1px}
+.od-warn{color:#ffcf8a}
 .od-chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px 14px 0}
 .od-chips:empty{display:none}
 .od-chips button{border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:transparent;color:var(--text);font:inherit;font-size:13.5px;cursor:pointer}

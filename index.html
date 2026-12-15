@@ -10,7 +10,7 @@
 
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css?v=1797344149">
-<link rel="stylesheet" href="css/order.css?v=3">
+<link rel="stylesheet" href="css/order.css?v=4">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -358,11 +358,12 @@
   <div class="od-mapv" id="odMapV" hidden>
     <div class="od-mbar">
       <button type="button" class="od-back" id="odBack" aria-label="Назад к заказу">‹</button>
-      <div class="od-city"><input type="text" id="odCity" autocomplete="off" placeholder="Город" maxlength="60" aria-label="Город"><div class="od-drop" id="odCities" hidden></div></div>
+      <div class="od-city"><input type="text" id="odCity" autocomplete="off" placeholder="Город, например «Москва»" maxlength="60" aria-label="Город"><div class="od-drop" id="odCities" hidden></div></div>
       <button type="button" class="od-geo" id="odGeo" title="Пункты рядом со мной"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg><span>Рядом</span></button>
     </div>
     <div class="od-mbody">
       <aside class="od-side" id="odSide">
+        <div class="od-flt" id="odFltBox" hidden><input type="search" id="odStreet" autocomplete="off" placeholder="Улица и дом, например «Тверская 9»" aria-label="Поиск по адресу" maxlength="60"></div>
         <div class="od-chips" id="odChips"></div>
         <div class="od-lhead" id="odLHead"></div>
         <div class="od-list" id="odList"></div>
@@ -374,7 +375,7 @@
   </div>
 </dialog>
 <script src="js/main.js?v=1797344150"></script>
-<script src="js/order.js?v=3"></script>
+<script src="js/order.js?v=4"></script>
 <!-- 18+: подтверждение возраста (запоминается в браузере, общий ключ для stlubes.ru) -->
 <style>
 #age18{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(10,4,8,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
