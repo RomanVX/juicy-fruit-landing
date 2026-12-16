@@ -393,6 +393,12 @@ section{position:relative}
 .faq-a li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--amber)}
 .faq-a b{color:var(--text)}
 .faq-contact{margin-top:16px}
+/* кнопка Telegram — как на странице заказа */
+.tg-btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;
+  color:var(--text);background:rgba(42,171,238,.14);border:1px solid rgba(42,171,238,.45);transition:background .2s ease,border-color .2s ease}
+.tg-btn svg{width:20px;height:20px;color:#4fc0f5;flex:none}
+.tg-btn:hover{background:rgba(42,171,238,.24);border-color:rgba(42,171,238,.7)}
+.tg-btn:focus-visible{outline:2px solid #4fc0f5;outline-offset:4px}
 .faq-item[open] .faq-a{animation:faq-in .35s ease}
 @keyframes faq-in{from{opacity:0;transform:translateY(-6px)}}
 
