@@ -11,7 +11,9 @@
   const TEST = new URLSearchParams(location.search).get('shoptest') || '';
   const NAMES = { cdek: 'СДЭК', ozon: 'Ozon', test: 'Самовывоз (тест)' };
   const POPULAR = ['Москва', 'Санкт-Петербург', 'Казань', 'Екатеринбург', 'Новосибирск', 'Краснодар', 'Нижний Новгород'];
-  const MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
+  // OpenFreeMap — через наш домен (/mt/ → tiles.openfreemap.org): у части российских провайдеров Cloudflare тормозит
+  const OFM = 'https://tiles.openfreemap.org/', MT = location.origin + '/mt/';
+  const MAP_STYLE = MT + 'styles/positron';
   const MOBILE = () => matchMedia('(max-width:760px)').matches;
 
   let CFG = null;
@@ -101,16 +103,26 @@
   }
 
   async function fetchQuote(p, city) {
-    const r = await (await fetch(`/api/quote?service=${S.service}&city=${encodeURIComponent((city || S.city).code)}` +
-      `&pvz=${encodeURIComponent(p.code)}&qty=${+$('odQty').value || 1}`)).json();
+    const url = `/api/quote?service=${S.service}&city=${encodeURIComponent((city || S.city).code)}` +
+      `&pvz=${encodeURIComponent(p.code)}&qty=${+$('odQty').value || 1}`;
+    let r;
+    for (let i = 0; ; i++) {                     // сбой сети (VPN, мобильный интернет) — ещё две попытки
+      try { r = await (await fetch(url)).json(); break; }
+      catch (e) { if (i >= 2) throw new Error('нет связи с сайтом — проверьте интернет и попробуйте ещё раз'); await new Promise(z => setTimeout(z, 800 * (i + 1))); }
+    }
     if (r.error) throw new Error(r.error);
     return r;
   }
+  let quoteSeq = 0;
   async function quote() {
     recalc();
     if (!S.city || !S.pvz) return;
+    const my = ++quoteSeq;                         // быстрые клики «+/−»: применяем только последний ответ
     $('odShipSum').textContent = '…'; $('odErr').textContent = '';
-    try { S.ship = await fetchQuote(S.pvz); } catch (e) { S.ship = null; $('odErr').textContent = 'Не удалось рассчитать доставку: ' + e.message; }
+    let ship = null, err = '';
+    try { ship = await fetchQuote(S.pvz); } catch (e) { err = 'Не удалось рассчитать доставку: ' + e.message; }
+    if (my !== quoteSeq) return;
+    S.ship = ship; $('odErr').textContent = err;
     renderPick(); recalc();
   }
 
@@ -166,7 +178,8 @@
     M.ready = loadLib().then(() => new Promise((res, rej) => {
       box.innerHTML = '';
       const map = new maplibregl.Map({ container: box, style: MAP_STYLE, bounds: [[30, 43], [135, 69]], fitBoundsOptions: { padding: 10 }, minZoom: 1, maxZoom: 18,
-        dragRotate: false, pitchWithRotate: false, attributionControl: { compact: true } });
+        dragRotate: false, pitchWithRotate: false, attributionControl: { compact: true },
+        transformRequest: url => (url.startsWith(OFM) ? { url: MT + url.slice(OFM.length) } : { url }) });
       map.touchZoomRotate.disableRotation();
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
       const t = setTimeout(() => rej(new Error('timeout')), 15000);
