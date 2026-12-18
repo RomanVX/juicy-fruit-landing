@@ -10,7 +10,7 @@
 
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css?v=1797446826">
-<link rel="stylesheet" href="css/order.css?v=5">
+<link rel="stylesheet" href="css/order.css?v=6">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -319,9 +319,10 @@
 <dialog class="od" id="orderDlg" aria-labelledby="odTitle">
   <form class="od-in" id="odForm" novalidate>
     <div class="od-head">
-      <div><h2 id="odTitle">Оформление заказа</h2><p class="od-sub">Набор «Ночная сказка» · Juicy Fruit</p></div>
+      <h2 id="odTitle" class="od-title">Оформление заказа</h2>
       <button type="button" class="od-x" id="odClose" aria-label="Закрыть">×</button>
     </div>
+
     <section class="od-sec">
       <h3 class="od-h"><i>1</i>Куда доставить</h3>
       <div class="od-ship" id="odShip"></div>
@@ -330,30 +331,52 @@
         <span class="od-pick-t" id="odPickT"><b>Выбрать пункт выдачи Ozon</b><small>Более 90&nbsp;000 пунктов по России · на карте или списком</small></span>
         <span class="od-pick-a" aria-hidden="true">›</span>
       </button>
-      <p class="od-free" id="odFree" hidden>Доставка бесплатно — уже включена в цену</p>
+      <ul class="od-perks">
+        <li class="od-free" id="odFree" hidden>Доставка бесплатно — уже включена в цену</li>
+        <li>Анонимная упаковка — никто не узнает, что внутри</li>
+      </ul>
     </section>
+
     <section class="od-sec">
       <h3 class="od-h"><i>2</i>Получатель</h3>
       <div class="od-grid">
-        <div class="od-f od-wide"><label class="od-l" for="odName">Имя и фамилия<span class="od-req" aria-hidden="true">*</span></label><input type="text" id="odName" required autocomplete="name" maxlength="80" placeholder="Как в паспорте — для выдачи"></div>
-        <div class="od-f"><label class="od-l" for="odPhone">Телефон<span class="od-req" aria-hidden="true">*</span></label><input type="tel" id="odPhone" autocomplete="tel" inputmode="tel" required placeholder="+7 900 000-00-00" maxlength="20"></div>
-        <div class="od-f"><label class="od-l" for="odEmail">E-mail для чека<span class="od-req" aria-hidden="true">*</span></label><input type="email" id="odEmail" required autocomplete="email" maxlength="80" placeholder="you@mail.ru"></div>
+        <div class="od-f od-wide" data-f="name"><label class="od-l" for="odName">Имя и фамилия</label>
+          <div class="od-iw"><input type="text" id="odName" required autocomplete="name" maxlength="80" placeholder="Анна Смирнова"><span class="od-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+          <p class="od-fh" data-hint="Кто будет получать посылку">Кто будет получать посылку</p></div>
+        <div class="od-f" data-f="phone"><label class="od-l" for="odPhone">Телефон</label>
+          <div class="od-iw"><input type="tel" id="odPhone" autocomplete="tel" inputmode="tel" required placeholder="+7 900 000-00-00" maxlength="20"><span class="od-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+          <p class="od-fh" data-hint="По этому номеру Ozon выдаст посылку">По этому номеру Ozon выдаст посылку</p></div>
+        <div class="od-f" data-f="email"><label class="od-l" for="odEmail">E-mail</label>
+          <div class="od-iw"><input type="email" id="odEmail" required autocomplete="email" inputmode="email" maxlength="80" placeholder="you@mail.ru"><span class="od-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+          <p class="od-fh" data-hint="Пришлём чек об оплате">Пришлём чек об оплате</p></div>
       </div>
-      <p class="od-hint">На телефон придёт код получения от Ozon, на e-mail — чек об оплате. <span class="od-req">*</span>&nbsp;— обязательные поля</p>
       <input class="od-web" id="odNx7" type="text" tabindex="-1" autocomplete="off" data-lpignore="true" data-1p-ignore aria-hidden="true">
     </section>
+
     <section class="od-sec od-sum">
-      <div class="od-row"><span>Наборы</span>
+      <h3 class="od-h"><i>3</i>Ваш заказ</h3>
+      <div class="od-row">
+        <div class="od-qlbl"><b>Набор NochnajaSkazka</b><span class="od-items">Шопер · Amaretto&nbsp;Lube · Hybrid&nbsp;Lube</span><small id="odLeft"></small></div>
         <div class="od-qty"><button type="button" id="odMinus" aria-label="Меньше">−</button><input id="odQty" value="1" readonly aria-label="Количество"><button type="button" id="odPlus" aria-label="Больше">+</button></div></div>
       <div class="od-line"><span>Товары</span><b id="odGoods">—</b></div>
       <div class="od-line"><span>Доставка</span><span id="odShipSum">—</span></div>
       <div class="od-line od-tot"><span>Итого</span><span id="odTotal">—</span></div>
     </section>
-    <label class="od-check"><input type="checkbox" id="odAgree"><span>Принимаю <a href="/oferta.html" target="_blank">оферту</a> и даю согласие на обработку персональных данных по <a href="/privacy.html" target="_blank">политике</a></span></label>
-    <label class="od-check"><input type="checkbox" id="odAdult"><span>Мне есть 18 лет</span></label>
+
+    <div class="od-checks">
+      <label class="od-check" id="odAgreeL"><input type="checkbox" id="odAgree"><span class="od-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Принимаю <a href="/oferta.html" target="_blank">оферту</a> и даю согласие на обработку персональных данных по <a href="/privacy.html" target="_blank">политике</a></span></label>
+      <label class="od-check" id="odAdultL"><input type="checkbox" id="odAdult"><span class="od-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Мне есть 18 лет</span></label>
+    </div>
     <div class="od-err" id="odErr" role="alert"></div>
-    <button class="btn btn--lg od-go" id="odPay" type="submit"><span class="btn-label">Перейти к оплате</span><span class="btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
-    <p class="od-note">Оплата картой или через СБП на защищённой странице ЮKassa · посылка без надписей</p>
+
+    <div class="od-paybar">
+      <button class="btn btn--lg od-go" id="odPay" type="submit"><span class="btn-label">Оплатить</span><span class="btn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+    </div>
+    <ul class="od-trust">
+      <li id="odTrustFree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Бесплатная доставка</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/></svg>Посылка без надписей</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>Карта или СБП через ЮKassa</li>
+    </ul>
   </form>
   <div class="od-mapv" id="odMapV" hidden>
     <div class="od-mbar">
@@ -375,7 +398,7 @@
   </div>
 </dialog>
 <script src="js/main.js?v=1797344150"></script>
-<script src="js/order.js?v=9"></script>
+<script src="js/order.js?v=10"></script>
 <!-- 18+: подтверждение возраста (запоминается в браузере, общий ключ для stlubes.ru) -->
 <style>
 #age18{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(10,4,8,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}

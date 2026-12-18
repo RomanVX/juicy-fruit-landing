@@ -1,72 +1,116 @@
 /* Окно оформления заказа. Общий сброс *{margin:0} убирает центрирование <dialog> — возвращаем margin:auto. */
-.od{margin:auto;inset:0;width:min(580px,calc(100vw - 24px));max-width:none;max-height:calc(100svh - 24px);padding:0;overflow:hidden;
-  border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(160deg,var(--wine),var(--night));
-  color:var(--text);font-family:var(--sans)}
-.od[open]{display:flex;flex-direction:column}
-.od::backdrop{background:rgba(10,2,5,.72);backdrop-filter:blur(4px)}
-.od.od--map{width:min(1100px,calc(100vw - 24px));height:min(760px,calc(100svh - 24px))}
-.od-in{padding:24px 26px 22px;overflow:auto;overscroll-behavior:contain}
+.od{margin:auto;inset:0;width:min(600px,calc(100vw - 24px));max-width:none;max-height:calc(100svh - 24px);padding:0;overflow:hidden;
+  border:1px solid rgba(251,238,227,.12);border-radius:32px;color:var(--text);font-family:var(--sans);
+  background:radial-gradient(90% 50% at 50% 0%,rgba(194,24,91,.22),transparent 70%),linear-gradient(170deg,#2a0b13 0%,var(--night) 70%);
+  box-shadow:0 40px 120px rgba(0,0,0,.6)}
+.od[open]{display:flex;flex-direction:column;animation:od-in .45s cubic-bezier(.2,.8,.2,1)}
+.od::backdrop{background:rgba(10,2,5,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.od[open]::backdrop{animation:od-fade .35s ease}
+@keyframes od-in{from{opacity:0;transform:translateY(40px) scale(.98)}}
+@keyframes od-fade{from{opacity:0}}
+.od.od--map{width:min(1100px,calc(100vw - 24px));height:min(760px,calc(100svh - 24px));animation:none}
+.od-in{padding:22px 24px 0;overflow:auto;overscroll-behavior:contain}
 .od-in[hidden]{display:none}
-.od-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
-.od h2{margin:0 0 4px;font-size:24px;font-weight:600}
-.od-sub{color:var(--muted);font-size:14px}
+
+/* шапка: миниатюра набора + логотип + цена */
+.od-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.od .od-title{margin:6px 0 0 4px;font-family:var(--sans);font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-.01em;color:var(--text)}
 .od-x,.od-back{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:rgba(251,238,227,.08);color:var(--text);
-  font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center}
+  font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:background .2s}
 .od-x:hover,.od-back:hover{background:rgba(251,238,227,.16)}
 
-.od-sec{padding:16px 0;border-top:1px solid var(--line)}
-.od-h{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:16px;font-weight:600}
-.od-h i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--magenta);display:grid;place-items:center;font-size:13px}
+/* разделы — карточки на подложке, как карточка товара */
+.od-sec{margin-bottom:12px;padding:18px;border-radius:22px;background:rgba(38,16,20,.75);border:1px solid rgba(251,238,227,.1)}
+.od-h{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:16px;font-weight:600}
+.od-h i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;
+  color:#1d0609;background:linear-gradient(135deg,#ffc860,#ff8f3f)}
 
-/* карточка пункта / кнопка выбора */
-.od-pick{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px dashed rgba(251,238,227,.35);border-radius:18px;
-  background:rgba(0,0,0,.18);color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+/* выбор пункта */
+.od-pick{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;border:1.5px dashed rgba(245,169,59,.45);border-radius:18px;
+  background:rgba(245,169,59,.05);color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,background .2s}
 .od-pick[hidden]{display:none}
-.od-pick:hover{border-color:var(--amber);background:rgba(0,0,0,.28)}
-.od-pick.is-set{border-style:solid;border-color:rgba(245,169,59,.55)}
-.od-pin{flex:none;width:44px;height:44px;border-radius:14px;background:rgba(194,24,91,.22);color:#ff7fb0;display:grid;place-items:center}
+.od-pick:hover{border-color:var(--amber);background:rgba(245,169,59,.1)}
+.od-pick.is-set{border-style:solid;border-color:rgba(245,169,59,.55);background:rgba(245,169,59,.07)}
+.od-pick.is-bad{border-color:#ff7a6b;background:rgba(255,122,107,.08)}
+.od-pin{flex:none;width:44px;height:44px;border-radius:14px;background:rgba(245,169,59,.16);color:var(--amber);display:grid;place-items:center}
 .od-pin svg{width:24px;height:24px}
 .od-pick-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .od-pick-t b{font-weight:600;font-size:15.5px;line-height:1.3}
 .od-pick-t small{color:var(--muted);font-size:13px;line-height:1.35}
-.od-pick-a{flex:none;font-size:26px;color:var(--muted)}
-.od-pick.is-set .od-pick-a{font-size:13px;color:var(--amber)}
-.od-free{margin-top:10px;font-size:13.5px;color:#9be3a8}
-.od-free[hidden]{display:none}
-.od-free::before{content:"✓ "}
-
+.od-pick-a{flex:none;font-size:26px;color:var(--amber)}
+.od-pick.is-set .od-pick-a{font-size:13px;font-weight:600}
+.od-perks{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.od-perks li{display:flex;gap:8px;align-items:baseline;font-size:13.5px;line-height:1.4;color:#9be3a8}
+.od-perks li::before{content:"✓";flex:none;font-weight:700}
+.od-perks li[hidden]{display:none}
 .od-ship{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .od-ship[hidden]{display:none}
 .od-opt{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:14px}
 
-/* поля */
-.od-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* поля: рамка, галочка «верно», подсказка/ошибка под полем */
+.od-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
 .od-wide{grid-column:1/-1}
-.od label.od-l{display:block;margin:0 0 6px;font-size:13px;color:var(--muted)}
-.od input[type=text],.od input[type=tel],.od input[type=email]{width:100%;height:48px;padding:0 14px;
-  border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.25);color:var(--text);font:inherit;font-size:16px}
-.od input::placeholder{color:rgba(251,238,227,.35)}
-.od input:focus{outline:2px solid var(--amber);outline-offset:1px}
-.od-req{color:#ff7fb0;font-weight:700;margin-left:3px}
-.od-hint{margin-top:8px;color:var(--muted);font-size:12.5px}
+.od label.od-l{display:block;margin:0 0 6px;font-size:13px;font-weight:500;color:var(--muted)}
+.od-iw{position:relative}
+.od input[type=text],.od input[type=tel],.od input[type=email]{width:100%;height:50px;padding:0 42px 0 15px;
+  border:1px solid rgba(251,238,227,.16);border-radius:14px;background:rgba(0,0,0,.28);color:var(--text);font:inherit;font-size:16px;
+  transition:border-color .2s,box-shadow .2s,background .2s}
+.od input::placeholder{color:rgba(251,238,227,.3)}
+.od input:hover{border-color:rgba(251,238,227,.28)}
+.od input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(245,169,59,.2);background:rgba(0,0,0,.36)}
+.od-ok{position:absolute;right:12px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;display:grid;place-items:center;
+  color:#16060a;background:#7fdc9a;opacity:0;transform:scale(.4);transition:opacity .2s,transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.od-ok svg{width:13px;height:13px}
+.od-f.is-ok .od-ok{opacity:1;transform:none}
+.od-f.is-ok input{border-color:rgba(127,220,154,.45)}
+.od-f.is-bad input{border-color:#ff7a6b;box-shadow:0 0 0 3px rgba(255,122,107,.15)}
+.od-fh{margin:6px 2px 0;font-size:12.5px;line-height:1.4;color:rgba(251,238,227,.5);transition:color .2s}
+.od-f.is-bad .od-fh{color:#ff9a8a}
 
 /* итог */
 .od-sum{font-size:15px}
-.od-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
-.od-line{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.od-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.od-qlbl{display:flex;flex-direction:column;gap:2px}
+.od-qlbl b{font-size:15.5px;font-weight:600}
+.od-qlbl .od-items{font-size:13px;color:var(--muted);line-height:1.4}
+.od-qlbl small{margin-top:2px;font-size:12.5px;color:var(--amber)}
+.od-qty{display:flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
+.od-qty button{width:36px;height:36px;border:0;border-radius:50%;background:rgba(251,238,227,.08);color:var(--text);font-size:20px;line-height:1;cursor:pointer;transition:background .2s}
+.od-qty button:hover:not(:disabled){background:rgba(245,169,59,.25)}
+.od-qty button:disabled{opacity:.35;cursor:default}
+.od-qty input{width:34px;height:36px;border:0;background:transparent;color:var(--text);text-align:center;font:inherit;font-size:17px;font-weight:700}
+.od-line{display:flex;justify-content:space-between;gap:12px;padding:4px 0;color:var(--muted)}
+.od-line b,.od-line>span:last-child{color:var(--text);font-weight:500}
 .od-line .is-free{color:#9be3a8;font-weight:600}
-.od-tot{font-size:19px;font-weight:600;border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
-.od-qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.od-qty button{width:42px;height:42px;border:0;background:rgba(251,238,227,.06);color:var(--text);font-size:20px;cursor:pointer}
-.od-qty input{width:40px;height:42px;border:0;background:transparent;color:var(--text);text-align:center;font:inherit;font-size:17px}
-.od-check{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-size:13px;color:var(--muted);line-height:1.45;cursor:pointer}
-.od-check input{margin-top:2px;width:18px;height:18px;flex:none;accent-color:var(--magenta)}
-.od-check a{color:var(--text)}
-.od-err{min-height:20px;margin:12px 0 0;color:#ff9a8a;font-size:14px}
-.od-go{margin-top:8px;width:100%;justify-content:space-between}
+.od-tot{margin-top:10px;padding-top:12px;border-top:1px solid var(--line);font-size:20px;font-weight:700;color:var(--text)}
+.od-tot>span:last-child{font-weight:800;color:#ffc860}
+
+/* согласия — свои чекбоксы */
+.od-checks{display:grid;gap:10px;padding:4px 4px 0}
+.od-check{position:relative;display:flex;gap:12px;align-items:flex-start;font-size:13.5px;color:var(--muted);line-height:1.45;cursor:pointer}
+.od-check input{position:absolute;opacity:0;width:22px;height:22px;margin:0}
+.od-box{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(251,238,227,.35);background:rgba(0,0,0,.25);
+  display:grid;place-items:center;color:#1d0609;transition:background .2s,border-color .2s}
+.od-box svg{width:14px;height:14px;opacity:0;transform:scale(.5);transition:opacity .15s,transform .2s cubic-bezier(.3,1.6,.5,1)}
+.od-check input:checked+.od-box{background:linear-gradient(135deg,#ffc860,#ff8f3f);border-color:transparent}
+.od-check input:checked+.od-box svg{opacity:1;transform:none}
+.od-check input:focus-visible+.od-box{outline:2px solid var(--amber);outline-offset:2px}
+.od-check:hover .od-box{border-color:var(--amber)}
+.od-check.is-bad .od-box{border-color:#ff7a6b;box-shadow:0 0 0 3px rgba(255,122,107,.15)}
+.od-check a{color:var(--text);text-decoration:underline;text-decoration-color:rgba(251,238,227,.35);text-underline-offset:2px}
+.od-err{min-height:20px;margin:12px 4px 0;color:#ff9a8a;font-size:14px}
+.od-err:empty{min-height:0;margin:0}
+
+/* кнопка оплаты — прилипает к низу окна */
+.od-paybar{position:sticky;bottom:0;z-index:3;margin:12px -24px 0;padding:14px 24px 14px;
+  background:linear-gradient(180deg,rgba(22,6,10,0),rgba(22,6,10,.92) 30%,var(--night))}
+.od-go{width:100%;justify-content:space-between}
 .od-go:disabled{opacity:.6;pointer-events:none}
 .od-web{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-.od-note{margin:12px 0 0;color:var(--muted);font-size:12px;text-align:center}
+.od-trust{list-style:none;display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px;margin:0;padding:2px 0 22px;font-size:12.5px;color:var(--muted)}
+.od-trust li{display:flex;align-items:center;gap:7px}
+.od-trust li[hidden]{display:none}
+.od-trust svg{width:18px;height:18px;color:var(--amber);flex:none}
 
 /* ── экран карты ── */
 .od-mapv{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -83,7 +127,7 @@
   background:#2b0b14;border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.4)}
 .od-drop[hidden]{display:none}
 .od-drop div{padding:10px 14px;cursor:pointer}
-.od-drop div:hover{background:rgba(251,238,227,.08)}
+.od-drop div:hover{background:rgba(245,169,59,.12)}
 .od-drop span,.od-none{color:var(--muted);font-size:13px}
 .od-mbody{flex:1;min-height:0;display:grid;grid-template-columns:340px 1fr}
 .od-side{min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--line)}
@@ -103,33 +147,44 @@
 .od-it{display:block;width:100%;padding:12px 16px;border:0;border-top:1px solid rgba(251,238,227,.07);background:transparent;color:var(--text);
   font:inherit;text-align:left;cursor:pointer}
 .od-it:hover{background:rgba(251,238,227,.05)}
-.od-it.is-sel{background:rgba(194,24,91,.2)}
+.od-it.is-sel{background:rgba(245,169,59,.12);box-shadow:inset 3px 0 0 var(--amber)}
 .od-it b{display:block;font-weight:500;font-size:14.5px;line-height:1.35}
 .od-it small{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:3px;color:var(--muted);font-size:12.5px}
 .od-it small em{font-style:normal;color:var(--amber)}
 .od-empty{padding:18px 16px;color:var(--muted);font-size:14px;line-height:1.5}
-.od-mapbox{position:relative;min-height:0;background:#e9e4de}
+.od-mapbox{position:relative;min-height:0;background:#170b0e}
 #odMapEl{position:absolute;inset:0}
 .od-card{position:absolute;left:16px;bottom:16px;z-index:5;width:min(420px,calc(100% - 32px));padding:16px 18px;border-radius:20px;
-  background:#fffaf6;color:#1b1014;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+  background:#2c1217;color:var(--text);border:1px solid rgba(245,169,59,.3);box-shadow:0 14px 40px rgba(0,0,0,.55)}
 .od-card[hidden]{display:none}
 .od-card h4{margin:0 34px 4px 0;font-size:16px;font-weight:600;line-height:1.35}
-.od-card p{margin:0;color:#6b5a60;font-size:13.5px;line-height:1.5}
-.od-cmeta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 12px;font-size:13px;color:#3d2c32}
-.od-cmeta .ok{color:#18794e;font-weight:600}
-.od-cx{position:absolute;top:10px;right:10px;width:30px;height:30px;border:0;border-radius:50%;background:#f1e8eb;color:#1b1014;font-size:18px;cursor:pointer}
-.od-take{width:100%;height:48px;border:0;border-radius:14px;background:var(--magenta);color:#fff;font:inherit;font-weight:600;font-size:15.5px;cursor:pointer}
+.od-card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
+.od-cmeta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 12px;font-size:13px;color:rgba(251,238,227,.8)}
+.od-cmeta .ok{color:#9be3a8;font-weight:600}
+.od-cx{position:absolute;top:10px;right:10px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(251,238,227,.1);color:var(--text);font-size:18px;cursor:pointer}
+.od-take{width:100%;height:50px;border:0;border-radius:999px;background:linear-gradient(120deg,#ffc860,#ff8f3f 50%,#ff5733);color:#1d0609;font:inherit;font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 24px rgba(255,110,50,.28)}
 .od-take:hover{filter:brightness(1.1)}
 .od-take:disabled{opacity:.6;cursor:default}
 .od-me{width:18px;height:18px;border-radius:50%;background:#2f7cf6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,124,246,.25)}
 .od-mapbox .maplibregl-ctrl-attrib{font-size:10px}
-.od-mload{position:absolute;inset:0;display:grid;place-items:center;color:#6b5a60;font-size:14px}
+.od-mload{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+/* кнопки масштаба карты — тёмные */
+.od-mapbox .maplibregl-ctrl-group{background:#2c1217;border:1px solid var(--line);box-shadow:none}
+.od-mapbox .maplibregl-ctrl-group button+button{border-top-color:var(--line)}
+.od-mapbox .maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1) opacity(.85)}
+.od-mapbox .maplibregl-ctrl-attrib,.od-mapbox .maplibregl-ctrl-attrib.maplibregl-compact{background:rgba(22,6,10,.8)!important;color:var(--muted)}
+.od-mapbox .maplibregl-ctrl-attrib-button{filter:invert(1) opacity(.7);background-color:transparent}
+.od-mapbox .maplibregl-ctrl-attrib a{color:var(--muted)}
 
 @media (max-width:760px){
   .od,.od.od--map{width:100vw;height:100svh;max-height:none;border-radius:0;border:0}
-  .od-in{padding:18px 16px 20px}
-  .od h2{font-size:21px}
+  .od[open]{animation:od-up .4s cubic-bezier(.2,.8,.2,1)}
+  .od-in{padding:14px 12px 0}
+  .od-sec{padding:16px 14px;border-radius:20px}
+  .od .od-title{font-size:25px;margin-left:2px}
   .od-grid{grid-template-columns:1fr}
+  .od-paybar{margin:10px -12px 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  .od-trust{flex-direction:column;align-items:center;gap:6px;padding-bottom:18px}
   .od-mbar{padding:10px}
   .od-geo span{display:none}
   .od-mbody{grid-template-columns:1fr;grid-template-rows:1fr minmax(190px,42%)}
@@ -137,3 +192,5 @@
   .od-side{grid-row:2;border-right:0;border-top:1px solid var(--line)}
   .od-card{left:10px;bottom:10px;width:calc(100% - 20px)}
 }
+
+@keyframes od-up{from{transform:translateY(100%)}}

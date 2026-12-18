@@ -13,7 +13,7 @@
   const POPULAR = ['Москва', 'Санкт-Петербург', 'Казань', 'Екатеринбург', 'Новосибирск', 'Краснодар', 'Нижний Новгород'];
   // OpenFreeMap — через наш домен (/mt/ → tiles.openfreemap.org): у части российских провайдеров Cloudflare тормозит
   const OFM = 'https://tiles.openfreemap.org/', MT = location.origin + '/mt/';
-  const MAP_STYLE = MT + 'styles/positron';
+  const MAP_STYLE = MT + 'styles/dark';   // тёмная карта — в тон сайту
   const MOBILE = () => matchMedia('(max-width:760px)').matches;
 
   let CFG = null;
@@ -51,6 +51,7 @@
       `<label class="od-opt"><input type="radio" name="odService" value="${s}"${i ? '' : ' checked'}> ${NAMES[s] || s}</label>`).join('');
     $('odShip').hidden = services.length < 2;
     $('odFree').hidden = !CFG.ship_free;
+    $('odTrustFree').hidden = !CFG.ship_free;
     document.querySelectorAll('input[name=odService]').forEach(r => r.addEventListener('change', setService));
     setService();
   }
@@ -114,13 +115,17 @@
   // телефон: сразу «+7», дальше — «+7 999 123-45-67»; 8 или 7 в начале (вставка из контактов) убираем
   function fmtPhone(v) {
     v = v.trim();
+    const at = v.indexOf('+7');
+    if (at > 0 && /^\d+$/.test(v.slice(0, at))) v = '+7' + v.slice(at + 2) + v.slice(0, at);
     let d = (v.startsWith('+7') ? v.slice(2) : v).replace(/\D/g, '');
     if (d.length >= 11 && /^[78]/.test(d) || !v.startsWith('+7') && /^8/.test(d)) d = d.slice(1);
     d = d.slice(0, 10);
     return '+7 ' + d.slice(0, 3) + (d.length > 3 ? ' ' + d.slice(3, 6) : '') + (d.length > 6 ? '-' + d.slice(6, 8) : '') + (d.length > 8 ? '-' + d.slice(8, 10) : '');
   }
   const ph = $('odPhone');
-  ph.addEventListener('focus', () => { if (!ph.value) ph.value = '+7 '; });
+  // курсор — строго после «+7 », иначе первая цифра встаёт перед «+7» и номер портится
+  const toEnd = () => { const n = ph.value.length; try { ph.setSelectionRange(n, n); } catch (e) { /* старые браузеры */ } };
+  ph.addEventListener('focus', () => { if (!ph.value) { ph.value = '+7 '; toEnd(); requestAnimationFrame(toEnd); } });
   ph.addEventListener('blur', () => { if (ph.value.replace(/\D/g, '').length <= 1) ph.value = ''; });
   ph.addEventListener('input', () => { ph.value = fmtPhone(ph.value); });
   $('odMinus').addEventListener('click', () => qty(-1));
@@ -133,7 +138,55 @@
     if (S.ship) $('odShipSum').innerHTML = S.ship.cost ? rub(S.ship.cost) + (S.ship.days ? ' · ' + esc(S.ship.days) : '') : freeTag(S.ship.days);
     else $('odShipSum').innerHTML = CFG.ship_free ? freeTag('') : 'после выбора пункта';
     $('odTotal').textContent = S.ship ? rub(goods + S.ship.cost) : CFG.ship_free ? rub(goods) : rub(goods) + ' + доставка';
+    payLabel();
+    const max = CFG.max_qty || 5;
+    $('odLeft').textContent = q >= max ? `не больше ${max} в одни руки`
+      : CFG.free != null && CFG.stock_total ? `осталось ${CFG.free.toLocaleString('ru-RU')} из ${CFG.stock_total.toLocaleString('ru-RU')}` : '';
+    $('odMinus').disabled = q <= 1; $('odPlus').disabled = q >= max;
   }
+  // на кнопке — сумма к оплате
+  function payLabel() {
+    const q = +$('odQty').value || 1, goods = CFG.price * q;
+    const sum = S.ship ? goods + S.ship.cost : goods;
+    $('odPay').querySelector('.btn-label').textContent = 'Оплатить ' + rub(sum) + (!S.ship && !CFG.ship_free ? ' + доставка' : '');
+  }
+
+  // ── проверка полей прямо у поля: красная рамка и подсказка под ним, зелёная галочка — если всё верно ──
+  const CHECKS = {
+    odName: v => v.trim().length >= 3 ? '' : 'Укажите имя и фамилию получателя',
+    // только мобильный: +7 9XX… — Ozon выдаёт посылку по SMS-коду; «+7 999 999-99-99» и подобные отсекаем
+    odPhone: v => {
+      const d = v.replace(/\D/g, '').replace(/^[78](?=\d{10}$)/, '');
+      if (d.length < 10) return 'Введите номер полностью: +7 и 10 цифр';
+      if (d[0] !== '9') return 'Нужен мобильный номер — он начинается с +7 9…';
+      if (/^9(\d)\1{8}$/.test(d) || /^9(0{9}|123456789)$/.test(d)) return 'Проверьте номер — похоже, он ненастоящий';
+      return '';
+    },
+    odEmail: v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()) ? '' : 'Проверьте e-mail — на него придёт чек',
+  };
+  function mark(id, force) {
+    const el = $(id), f = el.closest('.od-f'), h = f.querySelector('.od-fh');
+    const v = el.value, msg = CHECKS[id](v);
+    const empty = !v.trim() || (id === 'odPhone' && v.replace(/\D/g, '').length <= 1);
+    f.classList.toggle('is-ok', !msg);
+    const bad = !!msg && (force || !empty);
+    f.classList.toggle('is-bad', bad);
+    h.textContent = bad ? msg : h.dataset.hint;
+    return !msg;
+  }
+  Object.keys(CHECKS).forEach(id => {
+    const el = $(id);
+    el.addEventListener('blur', () => mark(id, false));
+    el.addEventListener('input', () => {
+      const f = el.closest('.od-f');
+      if (f.classList.contains('is-bad')) mark(id, false);          // исправляет — сразу снимаем ошибку
+      else if (!CHECKS[id](el.value)) f.classList.add('is-ok');      // дописал верно — сразу галочка
+      else f.classList.remove('is-ok');
+    });
+  });
+  ['odAgree', 'odAdult'].forEach(id => $(id).addEventListener('change', () => {
+    if ($(id).checked) { $(id + 'L').classList.remove('is-bad'); if (/оферт|18 лет/.test($('odErr').textContent)) $('odErr').textContent = ''; }
+  }));
 
   function pvzMeta(p, ship) {
     return [p.work_time, p.note, ship && ship.days ? 'доставка ' + ship.days : ''].filter(Boolean).join(' · ');
@@ -143,7 +196,7 @@
     if (S.pvz && S.service !== 'test') {
       $('odPickT').innerHTML = `<b>${esc(S.pvz.address)}</b><small>${esc(S.city.name)} · ${esc(pvzMeta(S.pvz, S.ship))}</small>`;
       b.querySelector('.od-pick-a').textContent = 'Изменить';
-      b.classList.add('is-set');
+      b.classList.add('is-set'); b.classList.remove('is-bad');
     } else {
       $('odPickT').innerHTML = '<b>Выбрать пункт выдачи Ozon</b><small>Более 90 000 пунктов по России · на карте или списком</small>';
       b.querySelector('.od-pick-a').textContent = '›';
@@ -239,17 +292,20 @@
           const tf = l.type === 'symbol' && l.layout && l.layout['text-field'];
           if (tf && JSON.stringify(tf).includes('name')) map.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:ru'], ['get', 'name']]);
         }
+        // тёмная карта в тон сайту: фон и вода с винным оттенком
+        const tint = { background: ['background-color', '#170b0e'], water: ['fill-color', '#24121a'] };
+        for (const id in tint) if (map.getLayer(id)) map.setPaintProperty(id, tint[id][0], tint[id][1]);
         map.addSource('pvz', { type: 'geojson', data: geo([]), cluster: true, clusterRadius: 46, clusterMaxZoom: 15 });
         map.addLayer({ id: 'cl', type: 'circle', source: 'pvz', filter: ['has', 'point_count'], paint: {
-          'circle-color': '#c2185b', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3,
+          'circle-color': '#ff8a3d', 'circle-stroke-color': 'rgba(255,210,150,.55)', 'circle-stroke-width': 4,
           'circle-radius': ['step', ['get', 'point_count'], 15, 10, 18, 50, 22, 200, 27] } });
         map.addLayer({ id: 'cl-n', type: 'symbol', source: 'pvz', filter: ['has', 'point_count'], layout: {
           'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-allow-overlap': true },
-          paint: { 'text-color': '#fff' } });
+          paint: { 'text-color': '#1d0609' } });
         map.addLayer({ id: 'pt', type: 'circle', source: 'pvz', filter: ['!', ['has', 'point_count']], paint: {
-          'circle-color': '#c2185b', 'circle-radius': 7, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5 } });
+          'circle-color': '#ff8a3d', 'circle-radius': 7, 'circle-stroke-color': '#1d0609', 'circle-stroke-width': 2 } });
         map.addLayer({ id: 'pt-sel', type: 'circle', source: 'pvz', filter: ['==', ['get', 'i'], -1], paint: {
-          'circle-color': '#f5a93b', 'circle-radius': 11, 'circle-stroke-color': '#fff', 'circle-stroke-width': 3.5 } });
+          'circle-color': '#ffc860', 'circle-radius': 12, 'circle-stroke-color': '#fff', 'circle-stroke-width': 3.5 } });
         map.on('click', 'cl', async e => {
           const f = e.features[0];
           try {
@@ -471,16 +527,25 @@
     e.preventDefault();
     const err = $('odErr'); err.textContent = '';
     const phone = $('odPhone').value.replace(/[^\d+]/g, '');
+    // подсвечиваем сразу всё, что не так; общий текст — только для того, у чего нет своей подсказки
+    const fields = Object.keys(CHECKS).filter(id => !mark(id, true));
+    $('odPick').classList.toggle('is-bad', !(S.city && S.pvz));
+    $('odAgreeL').classList.toggle('is-bad', !$('odAgree').checked);
+    $('odAdultL').classList.toggle('is-bad', !$('odAdult').checked);
     const bad = [
       [S.city && S.pvz, 'Выберите пункт выдачи', 'odPick'],
       [S.ship, 'Дождитесь расчёта доставки'],
-      [$('odName').value.trim().length >= 3, 'Укажите имя и фамилию получателя', 'odName'],
-      [/^(\+7|8|7)\d{10}$/.test(phone), 'Проверьте телефон: нужен российский номер', 'odPhone'],
-      [/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('odEmail').value.trim()), 'Проверьте e-mail — на него придёт чек', 'odEmail'],
+      [!fields.length, 'Проверьте отмеченные поля', fields[0]],
       [$('odAgree').checked, 'Подтвердите согласие с офертой и политикой'],
       [$('odAdult').checked, 'Подтвердите, что вам есть 18 лет'],
     ].find(c => !c[0]);
-    if (bad) { err.textContent = bad[1]; if (bad[2]) $(bad[2]).focus(); return; }
+    if (bad) {
+      err.textContent = bad[1];
+      const el = bad[2] ? $(bad[2]) : err;
+      if (bad[2]) el.focus({ preventScroll: true });
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
     const btn = $('odPay'); btn.disabled = true; btn.querySelector('.btn-label').textContent = 'Создаём заказ…';
     try {
       const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -493,7 +558,7 @@
     } catch (e2) {
       err.textContent = e2.message;
       report('order', e2.message);
-      btn.disabled = false; btn.querySelector('.btn-label').textContent = 'Перейти к оплате';
+      btn.disabled = false; payLabel();
     }
   });
 
