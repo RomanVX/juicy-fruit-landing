@@ -2,7 +2,7 @@
 // Оформление заказа: окно с формой → /api/order (сервер заказов на этом же домене) → оплата ЮKassa.
 // Пункт выдачи выбирается на отдельном экране с картой (MapLibre + OpenFreeMap, библиотека лежит в vendor/
 // и грузится только при открытии карты). Пункты Ozon — с нашего сервера (/api/pvz), с координатами.
-// Пока продажи не открыты (config.open = false), кнопки «Купить» ведут на /delivery.html.
+// Пока продажи не открыты (config.open = false), кнопка «Купить» ведёт на /delivery.html (её href).
 // Пробный заказ: /skazka/?shoptest=<код> — открывает окно, даже пока продажи закрыты.
 (function () {
   const $ = id => document.getElementById(id);
@@ -20,9 +20,32 @@
   const S = { service: null, city: null, pvz: null, ship: null };
   const dlg = $('orderDlg');
 
-  async function init() {
-    try { CFG = await (await fetch('/api/config', { cache: 'no-store' })).json(); } catch (e) { return; }
-    if (!CFG || !CFG.price || !(CFG.open || TEST)) return;
+  // Ошибку, которую увидел покупатель, отправляем на сервер (видно в «Оке»). Без персональных данных.
+  function report(where, msg) {
+    try {
+      const body = JSON.stringify({ where, msg: String(msg || '').slice(0, 200), online: navigator.onLine });
+      navigator.sendBeacon('/api/clienterr', new Blob([body], { type: 'application/json' }));
+    } catch (e) { /* не мешаем покупателю */ }
+  }
+
+  // Настройки магазина: до трёх попыток — один сбой сети не должен ломать кнопку «Купить».
+  async function loadCfg() {
+    for (let i = 0; ; i++) {
+      try {
+        const r = await fetch('/api/config', { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return await r.json();
+      } catch (e) {
+        if (i >= 2) { report('config', e.message); throw e; }
+        await new Promise(z => setTimeout(z, 700 * (i + 1)));
+      }
+    }
+  }
+  const selling = c => !!(c && c.price && (c.open || TEST));
+  let setupDone = false;
+  function setup() {
+    if (setupDone) return;
+    setupDone = true;
     const services = CFG.services || [];
     $('odShip').innerHTML = services.map((s, i) =>
       `<label class="od-opt"><input type="radio" name="odService" value="${s}"${i ? '' : ' checked'}> ${NAMES[s] || s}</label>`).join('');
@@ -30,8 +53,34 @@
     $('odFree').hidden = !CFG.ship_free;
     document.querySelectorAll('input[name=odService]').forEach(r => r.addEventListener('change', setService));
     setService();
-    document.querySelectorAll('[data-buy]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); open(); }));
-    if (TEST) open();
+  }
+  function start() {
+    return loadCfg().then(c => { CFG = c; if (selling(c)) setup(); return c; });
+  }
+  let ready = start();
+
+  // Кнопка «Купить» перехватывается сразу, не дожидаясь настроек: раньше клик до их загрузки
+  // (или при сбое запроса) уводил покупателя на страницу «Доставка и оплата».
+  document.querySelectorAll('[data-buy]').forEach(a => a.addEventListener('click', async e => {
+    e.preventDefault();
+    const lbl = a.querySelector('.btn-label'), text = lbl ? lbl.textContent : '';
+    if (a.dataset.busy) return;
+    a.dataset.busy = '1';
+    if (lbl && !CFG) lbl.textContent = 'Загрузка…';
+    let c = await ready.catch(() => null);
+    if (!c) { ready = start(); c = await ready.catch(() => null); }
+    delete a.dataset.busy;
+    if (lbl) lbl.textContent = text;
+    if (!c) {
+      if (lbl) { lbl.textContent = 'Нет связи — нажмите ещё раз'; setTimeout(() => { lbl.textContent = text; }, 4000); }
+      return;
+    }
+    if (!selling(c)) { location.href = a.getAttribute('href'); return; }
+    open();
+  }));
+
+  function init() {
+    ready.then(c => { if (selling(c) && TEST) open(); }).catch(() => {});
   }
 
   function open() {
@@ -120,7 +169,7 @@
     const my = ++quoteSeq;                         // быстрые клики «+/−»: применяем только последний ответ
     $('odShipSum').textContent = '…'; $('odErr').textContent = '';
     let ship = null, err = '';
-    try { ship = await fetchQuote(S.pvz); } catch (e) { err = 'Не удалось рассчитать доставку: ' + e.message; }
+    try { ship = await fetchQuote(S.pvz); } catch (e) { err = 'Не удалось рассчитать доставку: ' + e.message; report('quote', e.message); }
     if (my !== quoteSeq) return;
     S.ship = ship; $('odErr').textContent = err;
     renderPick(); recalc();
@@ -257,7 +306,7 @@
       M.pts = r.points || [];
       $('odFltBox').hidden = !M.pts.length;
       if (!M.pts.length) { $('odList').innerHTML = `<div class="od-empty">${esc(r.error || 'В этом городе пока нет пунктов Ozon. Попробуйте соседний город.')}</div>`; }
-    } catch (e) { $('odList').innerHTML = '<div class="od-empty">Не удалось загрузить пункты, попробуйте ещё раз</div>'; return; }
+    } catch (e) { report('pvz', e.message); $('odList').innerHTML = '<div class="od-empty">Не удалось загрузить пункты, попробуйте ещё раз</div>'; return; }
     if (M.ok) showPts(!center, center); else renderList();
   }
 
@@ -343,6 +392,7 @@
     } catch (e) {
       if (q !== M.q) return;
       $('odCShip').textContent = 'Сюда доставить не получится: ' + e.message;
+      report('select', e.message);
     }
   }
   $('odCard').addEventListener('click', e => {
@@ -442,6 +492,7 @@
       location.href = d.payment_url;
     } catch (e2) {
       err.textContent = e2.message;
+      report('order', e2.message);
       btn.disabled = false; btn.querySelector('.btn-label').textContent = 'Перейти к оплате';
     }
   });
